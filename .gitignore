@@ -1,0 +1,14 @@
+__pycache__/
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.bundle
+*.log
+setup.bin
+payload
+Reference.zip
+evidence/*
+!evidence/studio.png
