@@ -1,5 +1,7 @@
 # Cove Booth 0.41.0 · engineering preview
 
+[Live milestones and remaining work](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1)
+
 Offline photo and silent video booth with a Windows x64 launcher. Open Cove.html directly in Edge or Chrome. See [Installation](INSTALLATION-GUIDE.md), [Operator guide](USER-MANUAL.md) and [current status](HANDOFF-README.md). Run only with test photos until acceptance.
 
 ![Cove studio](evidence/studio.png)
