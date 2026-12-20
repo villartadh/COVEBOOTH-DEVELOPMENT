@@ -1,0 +1,63 @@
+name: Cove engineering
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright Pillow pymupdf
+      - run: python -m playwright install --with-deps chromium
+      - run: python release_check.py --compare-head
+      - run: bash build.sh
+      - run: npm install --ignore-scripts --no-save jsqr@1.4.0 axe-core@4.10.3 @ryoppippi/zig-linux-x64@0.13.0
+      - name: Rebuild Windows programs and test setup
+        run: |
+          export ZIG="$PWD/node_modules/@ryoppippi/zig-linux-x64/zig"
+          sh build_setup.sh
+          sh native/build.sh
+          export COVE_FIXTURE_DIR="$(mktemp -d)"
+          sh build_diagnostics.sh
+          python verify_probe.py
+          python release_check.py
+      - name: Run all local suites and verify the evidence
+        run: |
+          rm -f evidence/*.log evidence/regression.json
+          python regression.py
+          python release_smoke.py > evidence/release-smoke.log
+          python release_check.py --evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-evidence
+          path: |
+            evidence/regression.json
+            evidence/*.log
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - shell: powershell
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          Copy-Item Cove.html,CoveSetup.exe -Destination $stage
+          python ci_fixture.py v0.39.0-eng.1 "$stage/prior.html"
+          if ($LASTEXITCODE -ne 0) { throw "Invalid upgrade fixture" }
+          $proc = Start-Process -FilePath "$stage/CoveSetup.exe" -WorkingDirectory $stage -ArgumentList "--check" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Setup lifecycle failed" }
+      - shell: powershell
+        run: |
+          ./windows_install_test.ps1
+          ./windows_diagnostics_test.ps1
+          foreach ($helper in @("CovePrint.exe", "CoveCamera.exe")) {
+            $proc = Start-Process -FilePath (Join-Path $PWD $helper) -ArgumentList "--check" -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "$helper startup failed" }
+          }

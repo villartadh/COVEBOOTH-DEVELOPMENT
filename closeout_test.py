@@ -1,0 +1,88 @@
+"""Exercise event closeout with real browser tabs and simulated operator confirmations."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_wait import ready
+import os,subprocess,json
+def ok(name,value):
+ assert value,name
+ print('PASS',name,flush=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+ c=b.new_context(viewport={'width':1366,'height':900},bypass_csp=True)
+ errors=[];files=[]
+ def tab():
+  t=c.new_page();t.set_default_timeout(8000)
+  t.on('pageerror',lambda e:errors.append(str(e)))
+  t.on('dialog',lambda d:d.accept())
+  t.goto(Path('Cove.html').resolve().as_uri());ready(t,'!!db')
+  return t
+ p=tab();other=tab()
+ p.on('download',lambda d:files.append(d.suggested_filename))
+ def click(k):p.click('#'+k)
+ def loaded():ready(p,"!$('reportFilters').inert&&!!reportResult")
+
+ def select():p.select_option('#reportEvent','event/camotes')
+ data=json.loads(Path('Sample.json').read_text())['prints'][0]
+ pid=p.evaluate("""async row=>{
+  row.id=crypto.randomUUID();row.prefs.eventName='Camotes'
+  await archiveTransaction('readwrite',(s,o)=>s.add(row))
+  await reserve('Camotes',crypto.randomUUID(),3)
+  await reserve('Elsewhere',crypto.randomUUID(),7)
+  return row.id
+ }""",data)
+ click('library');p.locator('#cards article').first.get_by_text('Deliver',exact=True).click()
+ ready(p,'!!deliveryPrint&&!deliveryBusy')
+ p.check('#deliveryConsent');click('enqueue');ready(p,'!!deliveryRow&&!deliveryBusy')
+ click('closeQueue');click('analytics');loaded()
+ ok('all events cannot close together',p.is_hidden('#saveCloseout') and 'Select one' in p.inner_text('#closeout'))
+ select()
+ ok('only selected event pending', '3 sheets' in p.inner_text('#closeout') and '1 delivery' in p.inner_text('#closeout'))
+ ok('pending records block snapshot',p.is_hidden('#saveCloseout'))
+ click('todayReport')
+ ok('partial date range cannot close',p.is_hidden('#reviewPrints') and p.is_hidden('#saveCloseout'))
+ p.get_by_text('Review all dates',exact=True).click()
+ ok('all dates restored',p.input_value('#reportFrom')=='' and p.is_visible('#reviewDelivery'))
+ p.screenshot(path='evidence/closeout.png')
+ axe=subprocess.check_output(['node','-p',"require.resolve('axe-core/axe.min.js')"],text=True).strip()
+ p.add_script_tag(path=axe)
+ issues=p.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0].target])""")
+ ok('closeout accessibility '+str(issues),not issues)
+ p.set_viewport_size(dict(width=375,height=760))
+ ok('fits phone',p.evaluate("$('dashboard').scrollWidth<=$('dashboard').clientWidth"))
+ p.set_viewport_size(dict(width=1366,height=900))
+ click('reviewPrints');p.wait_for_selector('#deskPrint[open]')
+ ok('desk pinned to event',p.is_disabled('#ledgerEvent') and p.input_value('#ledgerEvent')=='Camotes')
+ ok('pending filter',p.input_value('#requestState')=='pending' and p.locator('#jobList .job:visible').count()==1)
+ p.locator('#jobList input').fill('2')
+ p.get_by_text('Confirm output',exact=True).click();ready(p,"$('deskNote').textContent.includes('Recorded 2')")
+ click('closeDesk');ready(p,'reportResult?.total.printed===2')
+ ok('partial output releases unused sheet',p.evaluate('reportResult.total.unused===1') and p.is_hidden('#reviewPrints'))
+ ok('delivery still blocks',p.is_hidden('#saveCloseout'))
+ click('reviewDelivery');ready(p,'!!deliveryRow&&!deliveryBusy')
+ ok('correct queued photo',p.evaluate('deliveryRow.id')==pid and p.is_disabled('#confirmDelivery'))
+ click('deliveryFailed');ready(p,"deliveryRow.state==='failed'&&!deliveryBusy")
+ click('closeQueue');ready(p,'reportResult?.total.failed===1')
+ ok('failure remains open','Failed' in p.inner_text('#reviewItem'))
+ click('reviewDelivery');ready(p,'!!deliveryRow&&!deliveryBusy')
+ click('retryDelivery');ready(p,"deliveryRow.state==='queued'&&!deliveryBusy")
+ with p.expect_download():click('deliverJpg')
+ ready(p,"deliveryRow.state==='prepared'&&!deliveryBusy")
+ click('closeQueue');ready(p,'reportResult?.total.prepared===1')
+ ok('download alone cannot close',p.is_hidden('#saveCloseout'))
+ click('reviewDelivery');ready(p,'!!deliveryRow&&!deliveryBusy')
+ click('confirmDelivery');ready(p,"deliveryRow.state==='received'&&!deliveryBusy")
+ click('closeQueue');p.wait_for_selector('#saveCloseout')
+ ok('confirmed receipt enables report',p.is_visible('#saveCloseout'))
+ job=other.evaluate("reserve('CAMOTES',crypto.randomUUID(),2)")
+ click('saveCloseout');ready(p,'reportResult?.total.pending===2')
+ ok('new request blocks stale download',len(files)==1 and p.is_hidden('#saveCloseout'))
+ other.evaluate("id=>settle('Camotes',id,0)",job)
+ click('refreshReport');p.wait_for_selector('#saveCloseout')
+ with p.expect_download() as dl:click('saveCloseout')
+ report=dl.value.path().read_text()
+ ok('fresh output totals',all(s in report for s in ['Confirmed sheets: 2','Unused sheets: 3','Pending sheets: 0','Confirmed receipts: 1 of 1']))
+ ok('no image or identifiers',all(s not in report for s in [pid,job,'data:image','Elsewhere']))
+ ok('other event untouched',p.evaluate("(async()=> (await getLedger('Elsewhere')).jobs[0].actual===null)()"))
+ click('closeReport');ready(p,"!$('closeout').childElementCount")
+ ok('no page errors '+str(errors),not errors)
+ b.close()

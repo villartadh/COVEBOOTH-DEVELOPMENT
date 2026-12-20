@@ -1,0 +1,97 @@
+"""Exercise layered prints, transfer to a clean profile and simulated camera burst."""
+import tempfile,os,json
+from pathlib import Path
+from PIL import Image,ImageDraw
+from browser_wait import ready
+from playwright.sync_api import sync_playwright
+def ok(label,value):
+ assert value,label
+ print('PASS',label,flush=True)
+with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
+ d=Path(tmp);url=Path('Cove.html').resolve().as_uri()
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+ errors=[]
+ def fresh():
+  p=b.new_page(viewport={'width':1440,'height':980})
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.on('dialog',lambda d:d.accept())
+  p.set_default_timeout(5000);p.goto(url);ready(p,'!!db')
+  return p
+ p=fresh()
+ def click(id):p.click('#'+id)
+ def change(id,v):
+  p.fill('#'+id,str(v));p.press('#'+id,'Tab')
+ def grab(id,name):
+  with p.expect_download() as r:click(id)
+  r.value.save_as(d/name)
+ def wait(sel):p.locator('#'+sel).wait_for()
+ def state(s):p.locator('#eventStatus').get_by_text(s,exact=False).wait_for()
+ def render():
+  p.set_input_files('#files',[d/'red.png',d/'blue.png',d/'yellow.png'])
+  p.locator('#msg').get_by_text('Review your print',exact=False).wait_for()
+  grab('jpeg','print.jpg')
+  return (d/'print.jpg').read_bytes()
+ # Transparent geometric test mark and flat input frames.
+ im=Image.new('RGBA',(240,240),(0,0,0,0));g=ImageDraw.Draw(im)
+ g.ellipse((8,8,232,232),fill='#ed804c')
+ for y in (118,153,188):g.line((25,y,215,y),width=14,fill='#fff4dc')
+ im.save(d/'sun & sea.png')
+ for color in ['red','blue','yellow']:Image.new('RGB',(640,480),color).save(d/(color+'.png'))
+ (d/'base.xml').write_text('<Template Width="1200" Height="1800" BackgroundColor="#FFFFF4DC"><Elements>'+''.join(f'<Photo Left="{x}" Top="{y}" Width="{w}" Height="{h}" PhotoNumber="{n}"/>' for n,x,y,w,h in [(1,48,48,1104,800),(2,48,880,536,610),(3,616,880,536,610)])+'</Elements></Template>')
+ p.set_input_files('#template',d/'base.xml');ready(p,"document.querySelector('#layout').value==='custom'")
+ p.fill('#eventName','Camotes • Island days');click('design');click('addText')
+ change('words','Camotes & Co.');change('fontSize',98)
+ change('widthPx',820);change('leftPx',260);change('topPx',1550)
+ ok('text escaped as XML',p.evaluate("layoutXML().includes('Camotes &amp; Co.')"))
+ p.set_input_files('#logoFile',d/'sun & sea.png')
+ ready(p,"draft.slots.length===5")
+ change('widthPx',170);change('heightPx',170);change('leftPx',65);change('topPx',1550)
+ change('opacity',75)
+ ok('logo opacity',p.evaluate('draft.slots[4][0].alpha===.75'))
+ click('back');ok('move artwork behind photos',p.evaluate('draft.slots[0][0].name==="sun & sea.png"'))
+ click('undo');ok('undo restores order',p.evaluate('draft.slots[4][0].name==="sun & sea.png"'))
+ click('copySlot');click('removeSlot');ok('duplicate removed independently',p.evaluate('draft.slots.length===5'))
+ p.select_option('#slotList','3')
+ p.screenshot(path='evidence/layers.png')
+ click('applyDesign');p.locator('#editor').wait_for(state='hidden')
+ ok('decorations do not add poses',p.evaluate('poses()===3&&layout()[4].length===2'))
+ grab('export','saved.xml');ok('filename escaped',(d/'saved.xml').read_text().find('sun &amp; sea.png')>=0)
+ click('prefs');p.get_by_text('Settings saved',exact=True).wait_for()
+ click('manage');click('newEvent');state('Saved Camotes')
+ grab('exportEvent','portable.json')
+ setup=json.loads((d/'portable.json').read_text())
+ ok('one embedded PNG',len(setup['setup']['artwork'])==1 and setup['setup']['artwork'][0]['data'].startswith('data:image/png;base64,'))
+ click('closeEvents');first=render()
+ im=Image.open(d/'print.jpg')
+ ok('transparent logo corners',im.getpixel((67,1552))[1]>220)
+ ok('alpha blended orange circle',140<im.getpixel((150,1600))[1]<185)
+ ok('printed dark lettering',im.crop((300,1550,1050,1715)).convert('L').getextrema()[0]<90)
+ click('clear');p.reload();ready(p,"art.size===1&&!busy")
+ ok('saved preferences restore pixels',first==render())
+ click('clear');click('design');click('addText');click('cancelDesign')
+ ok('cancel retains loaded art',first==render())
+ click('clear');p.set_input_files('#template',[d/'saved.xml',d/'sun & sea.png'])
+ p.wait_for_timeout(150);ok('XML and image round trip',first==render())
+ p.close()
+ p=fresh();click('manage');wait('events');ok('new profile empty',p.is_disabled('#eventList'))
+ bad=json.loads((d/'portable.json').read_text());bad['setup']['artwork']=[]
+ (d/'bad.json').write_text(json.dumps(bad))
+ p.set_input_files('#setupFile',d/'bad.json');state('missing artwork')
+ ok('missing asset rejects import',p.is_disabled('#eventList'))
+ p.set_input_files('#setupFile',d/'portable.json');state('Saved Camotes')
+ click('openEvent');p.locator('#events').wait_for(state='hidden')
+ ok('fresh profile prints identical JPEG',first==render())
+ Path('Camotes-Demo.json').write_bytes((d/'portable.json').read_bytes())
+ click('clear');click('connect');p.get_by_text('Camera ready',exact=False).wait_for()
+ click('bounce');wait('loopDialog')
+ grab('saveLoop','burst.gif');gif=Image.open(d/'burst.gif')
+ ok('burst size count and timing',gif.n_frames==14 and gif.size==(480,360) and gif.info['duration']==120)
+ pixels=[]
+ for i in range(14):gif.seek(i);pixels.append(gif.convert('RGB').tobytes())
+ ok('reverse order excludes endpoints',len(set(pixels))>1 and pixels[8:]==pixels[6:0:-1])
+ click('closeLoop');ready(p,'!bounceURL')
+ ok('temporary burst released',p.evaluate('!shots.length&&!busy'))
+ click('bounce');click('cancelSequence');ready(p,'!busy')
+ ok('cancel burst',p.is_hidden('#loopDialog') and not p.evaluate('!!bounceURL'))
+ ok('no uncaught browser errors',not errors)
+ b.close()

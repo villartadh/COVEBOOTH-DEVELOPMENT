@@ -1,0 +1,24 @@
+# Cove Booth · authoritative project status
+
+20 December 2026 • v0.40.0 • M40 Windows diagnostic evidence • eng.1 • engineering preview. Local Git develop with recovery bundle. See GitHub Actions for current CI status. Production acceptance remains pending.
+
+**Verified progress** — 47 local Python suites passed with 1,171 checks. Additional setup, media, diagnostic and integration probes bring the total to 1,188. See Cove-0.40.0-Windows-Field-Guide.md. The executable was cross-built. No Windows observations were fabricated. All nine field acceptance suites remain open.
+
+**Completed** — F16 adds six configurable questions, transactional response storage, event CSV and deletion. Live tabs refresh on changes. Export checks linked records again. Event-wide deletion preserves prints. The survey fixture survived a read-only visit to 0.14.0 and respected deletion from 0.15.0. Local voice selection, text fallback and guest shortcuts passed simulated checks. F15 now includes logo upload, accent selection and custom welcome backgrounds, adjustable preview timeout and optional direct countdown. Custom placement and CoveScreen template transfer passed browser tests. Countdown, survey, review and optional confirmation settings travel with event setups. Save abort and retry passed with one print. Guests can select approved print layouts, looks and automatic or manual pose timing. The operator settings return after each session. Guests can replace one pose and choose from six looks and up to three additional layouts. Studio and opt-in guest review support per-pose brightness, contrast and approved looks with before and after previews. GIF compression runs in a background worker with a yielding fallback. Synthetic output matched the preceding version byte for byte. Custom 3–12 point masks, same-pose copying and design undo passed with matched synthetic sample colors across preview, JPEG and PDF. A simulated camera interruption preserved the last playable take. Simulated capabilities, ignored and failed changes, device disappearance and list refresh passed. The browser and Windows packet agreed at sampled locations. An interrupted dispatch retained the pending reservation. The guest download matched its source and stale-tab withdrawal blocked subsequent queued exports. Browser upgrade and rollback to 0.39.0 preserved test records. The unsigned installer embeds the matching HTML. Windows-Checks.html retains 38 pending field checks.
+
+**Defects and limits** — D02 mitigated for repeat visits. First-time indexing and backups can still scan all prints. D06 mitigated for a same-tab reload with intact session storage. Guest mode still requires supervision. Moving a job or removing its receipt can allow replay. Paper reconciliation is manual. No verified Windows run, device acceptance or original runtime comparison. See KNOWN-ISSUES.md.
+
+**Next work** — Run the Windows diagnostics and installer workflow against an isolated Windows account. Collect the two same-build reports on target equipment and use Windows-Checks.html for the 38 manual cases. Prioritize actual camera recovery, display scaling, 4×6 alignment and paper queue reconciliation. Keep device acceptance separate from browser-based checks.
+
+**External needs** — licensed Windows reference, test camera and printer, and sanitized original exports. Do not send credentials.
+
+Clone this repository to run the public tests. Historical tags remain in the private recovery bundle.
+
+### 21 December 2026 · CI portability
+
+Local origin points to villartadh/COVEBOOTH-DEVELOPMENT. 
+The application remains 0.40.0-eng.1. A single-commit checkout without tags passed
+24 release checks, 9 native setup tests and 54 browser checks across the six
+affected suites on Linux. All six compatibility files matched their original tags.
+The helper rejected an altered file and an unknown version. Hosted Windows checks
+and physical acceptance remain open.

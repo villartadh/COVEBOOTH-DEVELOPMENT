@@ -1,0 +1,5 @@
+Cove.html text eol=lf
+*.exe binary
+*.cmd text eol=crlf
+Windows-Checks.html text eol=lf
+*.gz binary

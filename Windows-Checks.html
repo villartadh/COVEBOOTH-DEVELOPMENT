@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Cove • Windows field checks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173b38;background:#f5f4ef;font:16px/1.45 system-ui}main{max-width:980px;margin:auto;padding:25px 4%}
+header{background:#103f3a;color:white;padding:24px;border-radius:18px}h1{font-size:clamp(24px,4vw,36px);margin:8px 0}h2{font-size:18px;margin:0}p{margin:8px 0}
+header small{font-weight:700;letter-spacing:1px;color:#fed7b6}header p{max-width:70ch}
+section,article{background:white;border-radius:14px;padding:18px;margin:12px 0}
+article{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;border-left:5px solid #c4ceca}
+article[data-state="Pass"]{border-color:#167861}article[data-state="Fail"]{border-color:#bb4523}
+label{display:block;font-weight:600;font-size:14px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%;padding:10px;border-radius:8px;border:1px solid #97aaa6;background:white}
+textarea{width:100%;resize:vertical;margin-top:4px}button{cursor:pointer;font-weight:650}#save{background:#135e50;color:white}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#summary{font-weight:bold;margin:12px 0 0}#feedback{color:#923717}#panel{padding:12px 4px}
+:focus-visible{outline:3px solid #db5f24;outline-offset:3px}[hidden]{display:none!important}
+@media(max-width:680px){article{grid-template-columns:1fr}input,select{width:100%}}
+#evidencePanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px;margin-top:12px}
+#evidencePanel>div{border-radius:12px;padding:14px;background:#eef6f2;overflow-wrap:anywhere}
+#evidencePanel p{white-space:pre-line;font-size:14px}
+#evidenceWarning{color:#913807;font-weight:600}
+</style>
+<main><header><small>COVE BOOTH &nbsp; / &nbsp; 0.40.0-eng.1</small>
+<h1>Windows field checks</h1><p>Record one test environment per report. Use an isolated Windows account, disposable photos and a test printer. Enter what you observed and a local evidence reference. Keep names, credentials and private images out of notes.</p></header>
+<section><div class="row"><label>Target <select id="target"><option value="">Choose Windows</option><option>Windows 10 x64</option><option>Windows 11 x64</option></select></label>
+<label>Test setup <input id="setup" maxlength="160" placeholder="Build, browser, device models"></label></div>
+<p>These are manual observations. Saving a report does not certify a release. Use a separate report on each PC. Export before closing this page.</p>
+<div class="row"><button id="save">Save progress</button><button id="load">Resume report</button><input id="source" type="file" hidden accept=".json">
+<label>View <select id="filter"><option>All</option><option>Pending</option><option>Pass</option><option>Fail</option><option>Blocked</option></select></label></div>
+<div id="summary" role="status"></div><p id="feedback" role="alert"></p></section>
+<section><h2>Diagnostic evidence</h2>
+<p>Attach reports from the same PC and build. These summaries do not change the 38 manual results. Verify the device and collection times before sharing.</p>
+<div id="evidencePanel">
+<div><b>Windows and package files</b><p id="windowsInfo"></p><div class="row"><button id="attachWindows">Attach Windows JSON</button><button id="removeWindows" hidden>Remove Windows summary</button></div><input hidden type="file" id="windowsSource" accept=".json"></div>
+<div><b>Booth setup</b><p id="browserInfo"></p><div class="row"><button id="attachBrowser">Attach setup JSON</button><button id="removeBrowser" hidden>Remove setup summary</button></div><input hidden type="file" id="browserSource" accept=".json"></div>
+</div><p role="status" id="evidenceWarning"></p></section>
+<div id="tasks"></div></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),build='0.40.0-eng.1',states=['Pending','Pass','Fail','Blocked']
+const checks=[
+ ['W1a','Launch and restart','Verify SHA256SUMS.txt. Open Cove.exe in an extracted folder and confirm the browser loads the adjacent HTML. Import Sample.json in Gallery. Restart in the same profile and confirm three prints.'],
+ ['W1b','Per-user installation','In a disposable Windows account run Install.ps1 where permitted. Open the shortcut twice. Record launch results and the Setup check report filename.'],
+ ['W2a','Upgrade and rollback','In a separate copy, back up a test event, use CoveSetup.exe to upgrade the original 0.39.0 installation at the same path and compare counts. Run Rollback.cmd and compare again. Record build IDs.'],
+ ['W2b','Interrupted update and removal','On a disposable VM snapshot, interrupt a staged update before replacement. Verify recovery from the saved copy. Remove the shortcut using Install.ps1 -Remove and verify user records after reinstall.'],
+ ['H1a','Camera and guest session','Connect a test camera. Load Camotes-Guest.json. Check the three cues and timing, verify an unmirrored saved photo and record the camera model.'],
+ ['H1b','Camera interruption','Disconnect during the second pose. Verify the unsaved set clears. Reconnect and finish once. Test the optional WIA helper separately if the driver advertises Take Picture.'],
+ ['H2a','Printer settings and cancellation','Export a Windows job using a synthetic photo. Cancel before submission. Verify zero output, no receipt and a pending ledger entry. Check wrong stock is rejected.'],
+ ['H2b','Physical 4 × 6 output','Request two sheets, one driver copy. Match the request ID, Windows queue number and .covequeue receipt. Measure actual paper, margins and clipping. Link the receipt and confirm only sheets delivered.'],
+ ['H2c','Duplicate and offline handling','Keep the original receipt beside the packet. On an isolated test queue verify duplicate rejection. Test an offline device and inspect the queue before reconnecting. Never replay an uncertain job.'],
+ ['D1','Recovery and isolation','Check an event archive before restoring into a clean profile. Compare IDs, JPEGs and pending jobs. Record quota, interrupted restore and concurrent edit outcomes.'],
+ ['A1','Keyboard and accessibility','Use Tab, Shift+Tab and Enter with Narrator. Search a queue ID and check quantity focus, labels and settlement. Check guest exit and reload under supervision.'],
+ ['P1','Equivalent load','Measure cold start, memory, CPU, GPU, storage, gallery, render and spool times on identical synthetic workloads. Record tool and evidence filenames.'],
+ ['W4','Licensed reference comparison','On an authorized reference installation compare the same test inputs, screens, outputs and error states. Record missing access as Blocked.']
+]
+for(const res of ['1366 × 768','1600 × 900','1920 × 1080','2560 × 1440','3840 × 2160'])
+ for(const scale of [100,125,150,175,200])checks.push(['W3-'+res.split(' ')[0]+'-'+scale,res+' at '+scale+'%','Set the native Windows display resolution and scaling. Check Studio, designer, guest view, Gallery, print desk and dialogs for clipping, focus and touch targets. Record screenshot references.'])
+let dirty=false
+const files=['Cove.html','Cove.exe','CoveSetup.exe','CoveCamera.exe','CovePrint.exe','Windows-Checks.html']
+const basic=['Storage','Photo rendering','Camera','Event name','Studio session','Guest PIN','Browser capacity']
+const optional=['Pre-event check','Video','Event archives','Folder import','Printing']
+let evidence={windows:null,browser:null}
+const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+const validTime=n=>integer(n,8640000000000000)&&n>=1577836800000
+function windows(r){
+ if(r?.kind!=='CoveWindowsProbe'||r.build!==build||!validTime(r.timeMs)||!integer(r.windowsBuild,9999999)||
+    !integer(r.width,100000)||!integer(r.height,100000)||!integer(r.dpi,2000)||typeof r.defaultPrinterReported!=='boolean'||
+    !Array.isArray(r.files)||r.files.length!==files.length||r.files.some(v=>typeof v!=='boolean'))throw Error('Choose a Windows diagnostic report for this build.')
+ const {kind,timeMs,windowsBuild,width,height,dpi,defaultPrinterReported}=r
+ return {kind,build,timeMs,windowsBuild,width,height,dpi,defaultPrinterReported,files:r.files.slice()}
+}
+function browser(r){
+ const display=r?.display
+ if(r?.build!==build||typeof r.utc!=='string'||!validTime(Date.parse(r.utc))||
+    !integer(display?.width,100000)||!integer(display.height,100000)||!Number.isFinite(display.pixelRatio)||display.pixelRatio<=0||display.pixelRatio>20||
+    !Array.isArray(r.checks))throw Error('Choose a Setup check report for this build.')
+ const expected=[...basic,...(r.checks.some(v=>v?.name==='Output')?['Output']:['Print route','Print log','Paper test']),...optional]
+ if(r.checks.length!==expected.length||r.checks.some((v,i)=>v?.name!==expected[i]||!['OK','Review'].includes(v.status)))throw Error('Invalid Setup check rows.')
+ const {width,height,pixelRatio}=display
+ return {build,utc:new Date(r.utc).toISOString(),display:{width,height,pixelRatio},checks:r.checks.map(({name,status})=>({name,status}))}
+}
+function showEvidence(){
+ const w=evidence.windows,b=evidence.browser
+ $('removeWindows').hidden=!w;$('removeBrowser').hidden=!b
+ const missing=w?files.filter((_,i)=>!w.files[i]):[]
+ const format=t=>new Date(t).toLocaleString()
+ $('windowsInfo').textContent=w?[
+  'Windows build '+(w.windowsBuild||'unknown')+' • '+format(w.timeMs),
+  w.width&&w.height?w.width+' × '+w.height+' • '+(w.dpi?w.dpi+' DPI':'DPI unavailable'):'Display unavailable',
+  w.defaultPrinterReported?'Default printer reported. Paper output unverified.':'Default printer unconfirmed.',
+  missing.length?'Missing or changed files — '+missing.join(', '):'Six package files matched at collection time.'
+ ].join('\n'):'Run CoveDiagnostics.exe in the extracted folder. Select its Cove-Windows JSON file.'
+ const review=b?b.checks.filter(c=>c.status==='Review').map(c=>c.name):[]
+ $('browserInfo').textContent=b?[
+  'Browser viewport '+b.display.width+' × '+b.display.height+' • '+format(b.utc),
+  'Pixel ratio '+b.display.pixelRatio+' • Camera '+b.checks.find(c=>c.name==='Camera').status,
+  review.length?'Review — '+review.join(', '):'No browser warnings reported.'
+ ].join('\n'):'In Studio, open Setup check and save the report. Select Cove-check.json.'
+ const warnings=[]
+ if(missing.length)warnings.push('Verify the package before running the affected files.')
+ if(w&&w.windowsBuild&&$('target').value&&($('target').value.includes('11')!==(w.windowsBuild>=22000)))warnings.push('Selected Windows version and reported build differ. Check the test environment.')
+ if(w&&b&&Math.abs(w.timeMs-Date.parse(b.utc))>86400000)warnings.push('Reports were collected more than a day apart.')
+ $('evidenceWarning').textContent=warnings.join(' ')
+}
+for(const [key,title,parse] of [['windows','Windows',windows],['browser','Browser',browser]]){
+ const input=$(key+'Source')
+ $('attach'+title).onclick=()=>input.click()
+ input.onchange=async()=>{
+  const file=input.files[0];input.value=''
+  if(!file)return
+  try{
+   if(file.size>64000)throw Error('Diagnostic report exceeds 64 KB.')
+   const data=parse(JSON.parse(await file.text()))
+   if(evidence[key]&&!confirm('Replace the attached '+title+' summary?'))return
+   evidence[key]=data;dirty=true;showEvidence();feedback(title+' summary attached. Manual results unchanged.')
+  }catch(e){feedback(e.message)}
+ }
+ $('remove'+title).onclick=()=>{evidence[key]=null;dirty=true;showEvidence();feedback('Summary removed.')}
+}
+showEvidence()
+
+const controls=checks.map(([id,title,steps])=>{
+ const box=document.createElement('article'),left=document.createElement('div'),heading=document.createElement('h2'),p=document.createElement('p'),select=document.createElement('select'),label=document.createElement('label'),note=document.createElement('textarea')
+ heading.textContent=id+' · '+title;p.textContent=steps
+ select.setAttribute('aria-label',id+' result')
+ for(const state of states)select.add(new Option(state,state))
+ note.maxLength=500;note.rows=3;note.setAttribute('aria-label',id+' observations')
+ label.textContent='Observations and evidence';label.append(note);left.append(heading,p,select);box.append(left,label);$('tasks').append(box)
+ return {id,box,select,note}
+})
+function refresh(){
+ const counts=states.map(state=>state+' '+controls.filter(c=>c.select.value===state).length)
+ $('summary').textContent=counts.join('   ·   ')
+ for(const c of controls){
+  c.box.dataset.state=c.select.value
+  c.box.hidden=$('filter').value!=='All'&&$('filter').value!==c.select.value&&!(c.select.value!=='Pending'&&!c.note.value.trim())
+ }
+}
+function feedback(text){$('feedback').textContent=text}
+document.oninput=e=>{if(e.target.matches('textarea,#target,#setup,article select')){dirty=true;feedback('')}}
+document.onchange=e=>{if(e.target.id==='target')showEvidence();if(e.target.matches('article select,#filter'))refresh()}
+function validate(r){
+ if(r?.build!==build||r.kind!=='CoveFieldChecks'||!['Windows 10 x64','Windows 11 x64'].includes(r.target)||typeof r.setup!=='string'||!r.setup.trim()||r.setup.length>160)throw Error('Select Windows and describe the test setup for this build.')
+ if(!Array.isArray(r.results)||r.results.length!==controls.length)throw Error('Incomplete report.')
+ r.results.forEach((v,i)=>{
+  if(v?.id!==controls[i].id||!states.includes(v.state)||typeof v.note!=='string'||v.note.length>500)throw Error('Invalid report row.')
+  if(v.state!=='Pending'&&!v.note.trim())throw Error('Enter observations for '+v.id+' or mark Pending.')
+ })
+}
+$('save').onclick=()=>{
+ const r={kind:'CoveFieldChecks',build,evidence,utc:new Date().toISOString(),target:$('target').value,setup:$('setup').value,results:controls.map(c=>({id:c.id,state:c.select.value,note:c.note.value}))}
+ try{validate(r)}catch(e){feedback(e.message);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))
+ a.download='Cove-field-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ dirty=false;feedback('Download requested. Verify your saved JSON before leaving.')
+}
+$('load').onclick=()=>$('source').click()
+$('source').onchange=async()=>{
+ const file=$('source').files[0];$('source').value='';if(!file)return
+ try{
+  if(file.size>200000)throw Error('Report exceeds 200 KB.')
+  const r=JSON.parse(await file.text());validate(r)
+  const next={windows:r.evidence?.windows==null?null:windows(r.evidence.windows),browser:r.evidence?.browser==null?null:browser(r.evidence.browser)}
+  if(dirty&&!confirm('Replace the unsaved observations with this report?'))return
+  $('target').value=r.target;$('setup').value=r.setup
+  controls.forEach((c,i)=>{c.note.value=r.results[i].note;c.select.value=r.results[i].state})
+  evidence=next;showEvidence();$('filter').value='All';dirty=false;refresh();feedback('Report loaded.')
+ }catch(e){feedback(e.message)}
+}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
+refresh()
+</script></html>

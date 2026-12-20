@@ -1,0 +1,62 @@
+"""Worksheet integration with a real app export and synthetic Windows environment."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_wait import ready
+import os,json,time
+def ok(label,condition):
+ assert condition,label
+ print('PASS',label,flush=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+ app=b.new_page()
+ app.goto(Path('Cove.html').resolve().as_uri());ready(app,'!!db')
+ app.fill('#eventName','Private fixture')
+ app.click('#checkButton');ready(app,'!!latestCheck')
+ with app.expect_download() as dl:app.click('#saveChecks')
+ setup=json.loads(dl.value.path().read_text())
+ app.close()
+ p=b.new_page(viewport=dict(width=1280,height=950))
+ errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('dialog',lambda d:d.accept());p.set_default_timeout(6000)
+ p.goto(Path('Windows-Checks.html').resolve().as_uri())
+ def attach(key,data,text):
+  p.set_input_files('#'+key,dict(name='test.json',mimeType='application/json',buffer=json.dumps(data).encode()))
+  p.wait_for_function("t=>document.getElementById('feedback').textContent.includes(t)",arg=text)
+ def save():
+  with p.expect_download() as down:p.click('#save')
+  return json.loads(down.value.path().read_text())
+ p.select_option('#target','Windows 11 x64');p.fill('#setup','Simulated environment')
+ native=dict(kind='CoveWindowsProbe',build=setup['build'],timeMs=int(time.time()*1000),windowsBuild=26100,width=1920,height=1080,dpi=120,defaultPrinterReported=True,files=[True]*6)
+ ok('worksheet uses exact predecessor','0.39.0' in p.inner_text('#tasks') and '0.11.0' not in p.inner_text('#tasks'))
+ attach('windowsSource',dict(native,build='old'),'this build')
+ ok('old build refused',p.is_hidden('#removeWindows'))
+ attach('windowsSource',dict(native,printerName='SECRET'),'summary attached')
+ ok('native display shown','1920 × 1080' in p.inner_text('#windowsInfo') and '120 DPI' in p.inner_text('#windowsInfo'))
+ ok('printer not certified','unverified' in p.inner_text('#windowsInfo'))
+ attach('browserSource',setup,'Browser summary')
+ ok('real app summary shows camera review','Camera Review' in p.inner_text('#browserInfo'))
+ ok('manual rows still pending','Pending 38' in p.inner_text('#summary'))
+ p.screenshot(path='evidence/diagnostic-review.png')
+ saved=save()
+ ok('only summary fields retained','SECRET' not in str(saved) and 'detail' not in str(saved) and 'Private fixture' not in str(saved))
+ p.reload();attach('source',saved,'Report loaded')
+ ok('resumed summaries match',save()['evidence']==saved['evidence'])
+ attach('browserSource',dict(setup,checks=setup['checks'][1:]),'Invalid Setup check rows')
+ ok('invalid replacement preserves data','Camera Review' in p.inner_text('#browserInfo'))
+ broken=dict(native,files=[True,False,True,True,True,False],defaultPrinterReported=False)
+ attach('windowsSource',broken,'Windows summary')
+ ok('names mismatches','Cove.exe' in p.inner_text('#windowsInfo') and 'Windows-Checks.html' in p.inner_text('#windowsInfo'))
+ ok('printer query failure remains unconfirmed','unconfirmed' in p.inner_text('#windowsInfo'))
+ p.select_option('#target','Windows 10 x64')
+ ok('mismatched target warning','differ' in p.inner_text('#evidenceWarning'))
+ attach('windowsSource',dict(native,timeMs=native['timeMs']-172800000),'Windows summary')
+ ok('stale pairing warning','day apart' in p.inner_text('#evidenceWarning'))
+ saved['evidence']['windows']['files']=[True]
+ attach('source',saved,'Windows diagnostic report')
+ ok('damaged resume leaves existing setup',p.input_value('#target')=='Windows 10 x64')
+ p.set_viewport_size(dict(width=375,height=740))
+ ok('mobile summary fits',p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+ p.click('#removeWindows');p.click('#removeBrowser')
+ ok('removal clears both summaries',save()['evidence']==dict(windows=None,browser=None))
+ ok('no page exceptions '+str(errors),not errors)
+ b.close()
