@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os,tempfile
 with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  path=Path(tmp)/'Cove.html'
- old=fixture('v0.39.0-eng.1')
+ old=fixture('v0.40.0-eng.1')
  new=Path('Cove.html').read_bytes()
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
  p=b.new_page()

@@ -18,7 +18,7 @@ The public suite uses synthetic fixtures. Licensed reference cases are excluded.
 | P1 | Comparable load | Cold launch, CPU, memory, GPU, disk, gallery scale, render and spool timings |
 | A1 | Access and security | Keyboard-only, screen reader, retention, kiosk escape and update verification |
 
-For old-version continuity, clone the Git bundle with tags and run python upgrade_test.py using the same CHROME setting. It swaps 0.39.0 and the current HTML in one temporary path, compares saved records, then waits for the real 60-second guest review timeout. It does not install Windows software. The baseline tag is required.
+For old-version continuity, run python upgrade_test.py using the same CHROME setting. It swaps 0.40.0 and the current HTML in one temporary path, compares saved records, then waits for the real 60-second guest review timeout. It does not install Windows software. The fixture is bundled.
 
 Run python designer_test.py for editor interaction, setup persistence, invalid data, print rendering and green-screen color probes. The editor width checks use four effective browser viewports. Hardware touch and native scaling remain pending.
 

@@ -1,5 +1,11 @@
 # Cove Booth · authoritative project status
 
+21 December 2026 • v0.41.0-eng.1 • Gallery delivery
+
+Split JPEGs plans up to 100 photos and 50 MB per part. A synthetic 1,001-photo run produced 11 planned parts. Independent ZIP checks verified the first and last parts. Cancellation, repeat downloads, mixed events and changed photos were tested. The installer targets the exact 0.40.0 predecessor. Verify physical equipment separately. The 38 field checks remain open.
+
+## Earlier checkpoint
+
 20 December 2026 • v0.40.0 • M40 Windows diagnostic evidence • eng.1 • engineering preview. Local Git develop with recovery bundle. See GitHub Actions for current CI status. Production acceptance remains pending.
 
 **Verified progress** — 47 local Python suites passed with 1,171 checks. Additional setup, media, diagnostic and integration probes bring the total to 1,188. See Cove-0.40.0-Windows-Field-Guide.md. The executable was cross-built. No Windows observations were fabricated. All nine field acceptance suites remain open.

@@ -466,7 +466,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
 <small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Preview is mirrored. Output is unmirrored.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -771,7 +771,14 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
  <small id="jobMatches" role="status"></small>
  <div id="jobList" role="region" aria-label="Matching print requests" tabindex="0"></div>
 </dialog>
-<dialog id="show" aria-label="Gallery slideshow"><img id="screen" style="max-width:80vw;max-height:75vh;display:block" alt="Slideshow"><button id="closeShow">Close</button></dialog></main><div id="stock"><canvas id="paper"></canvas></div>
+<dialog id="parts" aria-labelledby="partTitle" style="width:min(520px,94vw);max-width:94vw">
+<h2 id="partTitle" style="overflow-wrap:anywhere"></h2>
+<p>Each ZIP holds up to 100 photos and 50 MB. Download each part separately. Closing cancels preparation and clears this list.</p>
+<button id="closeParts">Close</button>
+<p id="partStatus" role="status"></p>
+<div id="partList" style="max-height:42vh;overflow:auto"></div>
+</dialog>
+<dialog id="show"  aria-label="Gallery slideshow"><img id="screen" style="max-width:80vw;max-height:75vh;display:block" alt="Slideshow"><button id="closeShow">Close</button></dialog></main><div id="stock"><canvas id="paper"></canvas></div>
 <script data-qr="2.0.4">
 /*QR Code Generator for JavaScript • qrcode-generator 2.0.4
 Copyright (c) 2009 Kazuhiko Arase
@@ -7291,11 +7298,96 @@ function zipWriter(){
  }
 }
 let exporting=false
+let partSession=null
+function splitJpegs(items){
+ const parts=[]
+ for(const item of items){
+  // Local header, directory entry and two copies of the ASCII filename.
+  const cost=item.size+76+2*item.name.length
+  check(cost+22<=50000000,'A single photo exceeds the ZIP limit.')
+  let part=parts.at(-1)
+  if(!part||part.size+cost>50000000||part.items.length===100){
+   part={items:[],size:22};parts.push(part)
+  }
+  part.items.push(item);part.size+=cost
+ }
+ return parts
+}
+async function partPhoto(session,card){
+ const row=await getPrint(card.id)
+ check(sameCard(row,card),'Gallery changed. Close and rebuild the gallery.')
+ const bytes=jpegBytes(row.image),hash=await hexDigest(bytes)
+ check(partSession===session,'Export closed.')
+ return {bytes,hash}
+}
+function closeParts(){
+ partSession=null;exporting=false
+ $('partList').replaceChildren()
+ $('parts').close()
+}
+$('parts').oncancel=e=>{e.preventDefault();closeParts()}
+on('closeParts',closeParts)
+async function savePart(session,part,index,button){
+ if(partSession!==session||session.working)return
+ session.working=true
+ const buttons=$('partList').querySelectorAll('button')
+ buttons.forEach(b=>b.disabled=true)
+ try{
+  const zip=zipWriter()
+  for(const [i,item] of part.items.entries()){
+   $('partStatus').textContent='Preparing part '+index+' • '+(i+1)+' / '+part.items.length
+   const {bytes,hash}=await partPhoto(session,item.card)
+   check(hash===item.hash,'Photo changed. Close and plan the export again.')
+   zip.add(item.name,bytes)
+  }
+  check(partSession===session,'Export closed.')
+  const blob=zip.finish()
+  check(blob.size===part.size,'ZIP size mismatch. Try again.')
+  download('Cove-'+session.id+'-part-'+String(index).padStart(3,'0')+'-of-'+session.count+'.zip',blob)
+  session.requested.add(index)
+  button.textContent='Download again'
+  $('partStatus').textContent=session.requested.size+' of '+session.count+' parts requested. Verify the files in Downloads.'
+ }catch(e){if(partSession===session)$('partStatus').textContent=e.message}
+ finally{session.working=false;buttons.forEach(b=>b.disabled=false)}
+}
+on('jpegParts',async()=>{
+ if(exporting||eventWorking)return
+ const list=filtered()
+ check(list.length,'No matching prints.')
+ check(new Set(list.map(r=>eventKey(r.prefs.eventName))).size===1,'Choose one event before downloading JPEGs.')
+ const session={id:Date.now(),requested:new Set()}
+ $('partTitle').textContent=list[0].prefs.eventName+' • '+list.length+' JPEGs'
+ $('parts').showModal();partSession=session;exporting=true
+ try{
+  const items=[]
+  for(const [i,card] of list.entries()){
+   $('partStatus').textContent='Checking photos '+(i+1)+' / '+list.length
+   const {bytes,hash}=await partPhoto(session,card)
+   items.push({card,hash,size:bytes.length,name:'Cove-'+String(i+1).padStart(4,'0')+'.jpg'})
+  }
+  if(partSession!==session)return
+  const parts=splitJpegs(items)
+  session.count=parts.length
+  let first=1
+  for(const [i,part] of parts.entries()){
+   const row=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button')
+   row.className='row'
+   label.textContent='Part '+(i+1)+' · Photos '+first+'–'+(first+part.items.length-1)+' · '+(part.size/1e6).toFixed(2)+' MB'
+   first+=part.items.length
+   button.textContent='Download'
+   button.setAttribute('aria-label','Download part '+(i+1))
+   button.onclick=()=>savePart(session,part,i+1,button)
+   row.append(label,button);$('partList').append(row)
+  }
+  $('partStatus').textContent='Choose a part to download. Order follows the gallery.'
+ }catch(e){if(partSession===session)$('partStatus').textContent=e.message}
+})
+
 on('jpegZip',async()=>{
  if(exporting)return
  const list=filtered()
  check(list.length,'No matching prints.')
- check(list.length<=1000,'Choose a smaller event or date. Maximum 1,000 JPEGs.')
+ check(list.length<=1000,'Over 1,000 JPEGs. Choose Split JPEGs.')
  const names=new Set(list.map(r=>eventKey(r.prefs.eventName)))
  check(names.size===1,'Choose one event before downloading JPEGs.')
  if(!confirm('Download '+list.length+' finished JPEGs for “'+list[0].prefs.eventName+'” across all matching pages?'))return
@@ -7308,7 +7400,7 @@ on('jpegZip',async()=>{
    check(sameCard(row,card),'Gallery changed. Rebuild the gallery and try again.')
    const raw=atob(row.image.split(',')[1])
    size+=raw.length
-   check(size<=150000000,'Over 150 MB. Filter by day or download individually.')
+   check(size<=150000000,'Over 150 MB. Choose Split JPEGs.')
    const bytes=new Uint8Array(raw.length)
    for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k)
    zip.add('Cove-'+String(++i).padStart(4,'0')+'.jpg',bytes)
@@ -7529,7 +7621,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.40.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.41.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}

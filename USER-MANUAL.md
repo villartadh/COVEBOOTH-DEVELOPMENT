@@ -145,7 +145,7 @@ The standard JSON event file supports up to 1,000 prints and 60 MB including art
 
 1. In Gallery, choose a saved event in **Find event**. Select **Exact name** to keep similar names separate. Case and leading or trailing spaces are ignored. If two customers share an event name, check their prints individually before delivery.
 2. Optionally choose a date in the computer's local time zone. Select oldest first, newest first or event name. Review all matching pages. **Clear filters** returns to newest first across the gallery.
-3. Select **Download JPEGs**. Confirm the event and total. The ZIP includes all matching pages in display order. Mixed events are blocked. Limit each ZIP to 1,000 prints and 150 MB of JPEG data. For larger events choose a day or download pictures individually.
+3. Select **Download JPEGs**. Confirm the event and total. The ZIP includes all matching pages in display order. Mixed events are blocked. Limit each ZIP to 1,000 prints and 150 MB of JPEG data. For larger events select **Split JPEGs**. Wait for the list, then download each numbered part. Every ZIP holds up to 100 JPEGs and 50 MB. Numbers continue across parts. Use Download again to retry a part. Verify all files in Downloads before closing. Close cancels preparation and clears the list. If a photo changed or disappeared, refresh the gallery and start a new set. Keep different sets in separate folders.
 4. Extract the ZIP and verify the numbered photos before sharing. JPEGs are unchanged. The ZIP has no setup or log and cannot be restored as an event. Use Event archive separately for recovery.
 
 
