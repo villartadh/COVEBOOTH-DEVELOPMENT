@@ -31,3 +31,11 @@ full command line, rejects unexpected arguments and includes new diagnostic
 fingerprints. The automated video test now waits for presentation of the new
 clip before sampling its color. Check Actions for the complete result.
 Use the camera and diagnostics binaries from the same checkout together.
+
+### Field report comparison
+
+Windows-Checks.html can compare 38 statuses against an earlier report for the
+same build, target and setup. Compare a retest does not alter the current
+record. The results-only export is separate from the resumable report.
+Keep the revised diagnostic executable and worksheet together. The booth app
+and field report format remain at 0.40.0-eng.1. Physical checks remain pending.

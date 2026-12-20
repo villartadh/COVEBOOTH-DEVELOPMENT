@@ -17,6 +17,12 @@ textarea{width:100%;resize:vertical;margin-top:4px}button{cursor:pointer;font-we
 #evidencePanel>div{border-radius:12px;padding:14px;background:#eef6f2;overflow-wrap:anywhere}
 #evidencePanel p{white-space:pre-line;font-size:14px}
 #evidenceWarning{color:#913807;font-weight:600}
+#comparison{overflow-wrap:anywhere}
+#delta{display:grid;gap:6px;padding:0;list-style:none}
+#delta button{width:100%;text-align:left;font-size:14px;background:#eef6f2;border:0}
+#delta .lost{color:#832e11;background:#fff0e4}
+#counts{font-weight:700}
+#compareError{color:#913807}
 </style>
 <main><header><small>COVE BOOTH &nbsp; / &nbsp; 0.40.0-eng.1</small>
 <h1>Windows field checks</h1><p>Record one test environment per report. Use an isolated Windows account, disposable photos and a test printer. Enter what you observed and a local evidence reference. Keep names, credentials and private images out of notes.</p></header>
@@ -32,6 +38,17 @@ textarea{width:100%;resize:vertical;margin-top:4px}button{cursor:pointer;font-we
 <div><b>Windows and package files</b><p id="windowsInfo"></p><div class="row"><button id="attachWindows">Attach Windows JSON</button><button id="removeWindows" hidden>Remove Windows summary</button></div><input hidden type="file" id="windowsSource" accept=".json"></div>
 <div><b>Booth setup</b><p id="browserInfo"></p><div class="row"><button id="attachBrowser">Attach setup JSON</button><button id="removeBrowser" hidden>Remove setup summary</button></div><input hidden type="file" id="browserSource" accept=".json"></div>
 </div><p role="status" id="evidenceWarning"></p></section>
+<section id="comparison"><h2>Compare a retest</h2>
+<p>Open your current report above, then choose an earlier report for the same build, Windows version and test setup. Only results are compared. Your observations stay in place.</p>
+<div class="row"><button id="compare">Choose earlier report</button><input id="prior" type="file" hidden accept=".json">
+<button hidden id="forget">Clear comparison</button></div>
+<p role="alert" id="compareError"></p>
+<div hidden id="changes">
+<p id="counts" role="status"></p>
+<p>Choose a changed check to review it. The export includes all 38 result pairs and excludes notes, setup details and diagnostics.</p>
+<button id="exportChanges">Export results only</button>
+<ul id="delta"></ul>
+</div></section>
 <div id="tasks"></div></main>
 <script>
 'use strict'
@@ -126,7 +143,67 @@ const controls=checks.map(([id,title,steps])=>{
  label.textContent='Observations and evidence';label.append(note);left.append(heading,p,select);box.append(left,label);$('tasks').append(box)
  return {id,box,select,note}
 })
+let baseline=null,comparisonRequest=0,resumedTime=null
+function pairs(){
+ return controls.map(({id,select},i)=>({id,before:baseline.states[i],after:select.value}))
+}
+function matchesSetup(r){
+ return r.target===$('target').value&&r.setup.trim()===$('setup').value.trim()
+}
+function compareResults(){
+ $('forget').hidden=!baseline
+ $('changes').hidden=!baseline||!matchesSetup(baseline)
+ $('delta').replaceChildren()
+ if(!baseline)return
+ if($('changes').hidden){
+  $('compareError').textContent='Comparison paused. Restore the original Windows version and setup or choose another report.'
+  return
+ }
+ $('compareError').textContent=''
+ const changed=pairs().filter(r=>r.before!==r.after)
+ const lost=changed.filter(r=>r.before==='Pass')
+ const gains=changed.filter(r=>r.after==='Pass')
+ $('counts').textContent='Earlier report • '+new Date(baseline.utc).toLocaleString()+' • '+changed.length+' changed · '+lost.length+' no longer passing · '+gains.length+' newly passing'
+ for(const r of [...lost,...changed.filter(r=>r.before!=='Pass')]){
+  const i=controls.findIndex(c=>c.id===r.id)
+  const li=document.createElement('li'),button=document.createElement('button')
+  if(r.before==='Pass')button.className='lost'
+  button.textContent=r.id+' · '+checks[i][1]+' — '+r.before+' → '+r.after
+  button.onclick=()=>{
+   $('filter').value='All';refresh()
+   controls[i].select.focus();controls[i].box.scrollIntoView({block:'center'})
+  }
+  li.append(button);$('delta').append(li)
+ }
+}
+function clearComparison(){
+ comparisonRequest++;baseline=null;$('compareError').textContent='';compareResults()
+}
+$('forget').onclick=clearComparison
+$('compare').onclick=()=>$('prior').click()
+$('prior').onchange=async()=>{
+ const file=$('prior').files[0];$('prior').value=''
+ if(!file)return
+ $('compareError').textContent=''
+ const request=++comparisonRequest
+ try{
+  const r=await readReport(file)
+  if(request!==comparisonRequest)return
+  if(!matchesSetup(r))throw Error('Choose an earlier report with the same Windows version and test setup.')
+  if(typeof r.utc!=='string'||!validTime(Date.parse(r.utc)))throw Error('Missing or invalid report date.')
+  if(resumedTime!==null&&!dirty&&Date.parse(r.utc)>resumedTime)throw Error('This report is newer. Resume the newer report first.')
+  baseline={utc:r.utc,target:r.target,setup:r.setup,states:r.results.map(v=>v.state)}
+  compareResults()
+ }catch(e){if(request===comparisonRequest)$('compareError').textContent=e.message+(baseline?' Previous comparison retained.':'')}
+}
+$('exportChanges').onclick=()=>{
+ if(!baseline||!matchesSetup(baseline))return
+ try{validate(currentReport())}catch(e){$('compareError').textContent=e.message;return}
+ download('Cove-results',{kind:'CoveResultComparison',build,results:pairs()})
+ $('compareError').textContent=''
+}
 function refresh(){
+ compareResults()
  const counts=states.map(state=>state+' '+controls.filter(c=>c.select.value===state).length)
  $('summary').textContent=counts.join('   ·   ')
  for(const c of controls){
@@ -135,8 +212,8 @@ function refresh(){
  }
 }
 function feedback(text){$('feedback').textContent=text}
-document.oninput=e=>{if(e.target.matches('textarea,#target,#setup,article select')){dirty=true;feedback('')}}
-document.onchange=e=>{if(e.target.id==='target')showEvidence();if(e.target.matches('article select,#filter'))refresh()}
+document.oninput=e=>{if(e.target.matches('textarea,#target,#setup,article select')){dirty=true;feedback('');if(e.target.id==='setup')compareResults()}}
+document.onchange=e=>{if(e.target.id==='target'){showEvidence();compareResults()};if(e.target.matches('article select,#filter'))refresh()}
 function validate(r){
  if(r?.build!==build||r.kind!=='CoveFieldChecks'||!['Windows 10 x64','Windows 11 x64'].includes(r.target)||typeof r.setup!=='string'||!r.setup.trim()||r.setup.length>160)throw Error('Select Windows and describe the test setup for this build.')
  if(!Array.isArray(r.results)||r.results.length!==controls.length)throw Error('Incomplete report.')
@@ -145,24 +222,38 @@ function validate(r){
   if(v.state!=='Pending'&&!v.note.trim())throw Error('Enter observations for '+v.id+' or mark Pending.')
  })
 }
-$('save').onclick=()=>{
- const r={kind:'CoveFieldChecks',build,evidence,utc:new Date().toISOString(),target:$('target').value,setup:$('setup').value,results:controls.map(c=>({id:c.id,state:c.select.value,note:c.note.value}))}
- try{validate(r)}catch(e){feedback(e.message);return}
+function currentReport(){
+ return {kind:'CoveFieldChecks',build,evidence,utc:new Date().toISOString(),target:$('target').value,setup:$('setup').value,results:controls.map(c=>({id:c.id,state:c.select.value,note:c.note.value}))}
+}
+function download(prefix,r){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))
- a.download='Cove-field-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
- dirty=false;feedback('Download requested. Verify your saved JSON before leaving.')
+ a.download=prefix+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('save').onclick=()=>{
+ const r=currentReport()
+ try{validate(r)}catch(e){feedback(e.message);return}
+ download('Cove-field',r)
+ resumedTime=Date.parse(r.utc);dirty=false;feedback('Download requested. Verify your saved JSON before leaving.')
+}
+async function readReport(file){
+ if(file.size>200000)throw Error('Report exceeds 200 KB.')
+ let r
+ try{r=JSON.parse(await file.text())}catch{throw Error('Choose a readable field report JSON file.')}
+ validate(r)
+ r.evidence={windows:r.evidence?.windows==null?null:windows(r.evidence.windows),browser:r.evidence?.browser==null?null:browser(r.evidence.browser)}
+ return r
 }
 $('load').onclick=()=>$('source').click()
 $('source').onchange=async()=>{
  const file=$('source').files[0];$('source').value='';if(!file)return
  try{
-  if(file.size>200000)throw Error('Report exceeds 200 KB.')
-  const r=JSON.parse(await file.text());validate(r)
-  const next={windows:r.evidence?.windows==null?null:windows(r.evidence.windows),browser:r.evidence?.browser==null?null:browser(r.evidence.browser)}
+  const r=await readReport(file)
   if(dirty&&!confirm('Replace the unsaved observations with this report?'))return
   $('target').value=r.target;$('setup').value=r.setup
   controls.forEach((c,i)=>{c.note.value=r.results[i].note;c.select.value=r.results[i].state})
-  evidence=next;showEvidence();$('filter').value='All';dirty=false;refresh();feedback('Report loaded.')
+  clearComparison()
+  resumedTime=typeof r.utc==='string'&&validTime(Date.parse(r.utc))?Date.parse(r.utc):null
+  evidence=r.evidence;showEvidence();$('filter').value='All';dirty=false;refresh();feedback('Report loaded.')
  }catch(e){feedback(e.message)}
 }
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
