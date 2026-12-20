@@ -9,7 +9,7 @@ def ok(label,result):
  assert result,label
  print('PASS',label,flush=True)
 
-for exe,imports in [('CovePrint.exe',['PrintDlgW','StartDocW','StretchDIBits','EndDoc']),('CoveCamera.exe',['CoCreateInstance','MoveFileW','SHBrowseForFolderW'])]:
+for exe,imports in [('CovePrint.exe',['PrintDlgW','StartDocW','StretchDIBits','EndDoc']),('CoveCamera.exe',['CommandLineToArgvW','GetCommandLineW','CoCreateInstance','MoveFileW','SHBrowseForFolderW'])]:
  meta=sp.check_output(['objdump','-p',exe],text=True)
  ok(exe+' PE GUI imports',all(k in meta for k in ['pei-x86-64','Windows GUI']+imports))
 

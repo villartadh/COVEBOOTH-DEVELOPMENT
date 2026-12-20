@@ -25,3 +25,11 @@ The Windows helper checks for an advertised shutter command and requests JPEG tr
 If permission was denied, allow camera access. If the camera is busy, close competing applications. If it disappears, reconnect the cable, refresh the list and explicitly select the intended camera. Confirm the preview before restarting. Studio retains captured poses. An interrupted guest sequence clears the incomplete set.
 
 For an event rehearsal, save a disposable print, inspect the full JPEG and repeat after a disconnect. For video, verify a downloaded clip too. Keep real photos, serial numbers and driver logs out of shared engineering reports.
+
+### Checking startup without a device
+
+Run `CoveCamera.exe --check` to verify that the program starts and exits
+without opening the Windows camera dialog. Exit code 0 indicates startup
+succeeded. Unknown arguments return 2. Launch without arguments for interactive
+capture. Only a completed capture on the target camera verifies the WIA driver
+and JPEG transfer. Keep the matching CoveDiagnostics.exe with the updated helper.

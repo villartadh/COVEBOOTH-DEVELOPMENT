@@ -3,6 +3,7 @@
 #define _UNICODE
 #include <windows.h>
 #include <shlobj.h>
+#include <shellapi.h>
 #include <oleauto.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -60,8 +61,15 @@ done:
  VariantClear(&result);VariantClear(&image);VariantClear(&item);return ok;
 }
 int WINAPI wWinMain(HINSTANCE a,HINSTANCE b,LPWSTR command,int show){
- (void)a;(void)b;(void)show;
- if(!wcscmp(command,L"--check"))return 0;
+ (void)a;(void)b;(void)command;(void)show;
+ // Parse the process arguments like CovePrint. Never open WIA for automation.
+ int argc=0;
+ LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
+ if(!argv)return 1;
+ int check=argc==2&&!wcscmp(argv[1],L"--check");
+ LocalFree(argv);
+ if(check)return 0;
+ if(argc!=1)return 2;
  if(FAILED(CoInitializeEx(NULL,COINIT_APARTMENTTHREADED))){error(L"COM initialization failed.");return 1;}
  CLSID cls;IDispatch *dlg=NULL;VARIANT device={0},args[3]={0};int rc=1;
  if(FAILED(CLSIDFromProgID(L"WIA.CommonDialog",&cls))||

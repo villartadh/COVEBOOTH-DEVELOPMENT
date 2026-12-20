@@ -74,3 +74,4 @@ jobs:
           . ./windows_check_process.ps1
           Invoke-CoveCheck -Path (Join-Path $PWD 'CovePrint.exe')
           Invoke-CoveCheck -Path (Join-Path $PWD 'CoveCamera.exe')
+          Invoke-CoveCheck -Path (Join-Path $PWD 'CoveCamera.exe') -Argument '--invalid' -ExpectedExit 2
