@@ -1,5 +1,8 @@
 name: Cove engineering
 on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: cove-engineering-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -39,25 +42,35 @@ jobs:
             evidence/*.log
   windows:
     runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - shell: powershell
+      - name: Verify setup and rollback
+        timeout-minutes: 3
+        shell: powershell
         run: |
           $stage = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
           New-Item -ItemType Directory -Path $stage | Out-Null
           Copy-Item Cove.html,CoveSetup.exe -Destination $stage
           python ci_fixture.py v0.39.0-eng.1 "$stage/prior.html"
           if ($LASTEXITCODE -ne 0) { throw "Invalid upgrade fixture" }
-          $proc = Start-Process -FilePath "$stage/CoveSetup.exe" -WorkingDirectory $stage -ArgumentList "--check" -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "Setup lifecycle failed" }
-      - shell: powershell
+          . ./windows_check_process.ps1
+          Invoke-CoveCheck -Path "$stage/CoveSetup.exe"
+      - name: Check Start menu and install conflicts
+        timeout-minutes: 2
+        shell: powershell
+        run: ./windows_install_test.ps1
+      - name: Validate diagnostics with intact and incomplete installations
+        timeout-minutes: 3
+        shell: powershell
+        run: ./windows_diagnostics_test.ps1
+      - name: Check print and camera startup
+        timeout-minutes: 3
+        shell: powershell
         run: |
-          ./windows_install_test.ps1
-          ./windows_diagnostics_test.ps1
-          foreach ($helper in @("CovePrint.exe", "CoveCamera.exe")) {
-            $proc = Start-Process -FilePath (Join-Path $PWD $helper) -ArgumentList "--check" -Wait -PassThru
-            if ($proc.ExitCode -ne 0) { throw "$helper startup failed" }
-          }
+          . ./windows_check_process.ps1
+          Invoke-CoveCheck -Path (Join-Path $PWD 'CovePrint.exe')
+          Invoke-CoveCheck -Path (Join-Path $PWD 'CoveCamera.exe')

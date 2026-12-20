@@ -1,13 +1,13 @@
 # Only the isolated staging directory is modified.
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'windows_check_process.ps1')
 $stage = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $buildLine = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Windows-Checks.html'))
 $version = [regex]::Match($buildLine,"build='([^']+)'").Groups[1].Value
 if (!$version) { throw 'Worksheet build missing' }
 function Invoke-CoveProbe([int]$expectedExit) {
   $exe = Join-Path $stage 'CoveDiagnostics.exe'
-  $p = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList '--check' -Wait -PassThru
-  if ($p.ExitCode -ne $expectedExit) { throw "Probe returned $($p.ExitCode)" }
+  Invoke-CoveCheck -Path $exe -ExpectedExit $expectedExit
   $reports = @(Get-ChildItem -LiteralPath $stage -Filter 'Cove-Windows-*.json')
   if ($reports.Count -ne 1) { throw 'Expected exactly one Windows report' }
   $r = Get-Content -LiteralPath $reports[0].FullName -Raw | ConvertFrom-Json

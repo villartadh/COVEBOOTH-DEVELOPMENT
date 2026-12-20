@@ -39,13 +39,30 @@ with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
   }""")
   click('connect');ready(p,"!!stream&&!busy&&$('live').readyState>=2")
  def record(k='record'):
+  previous=p.evaluate('clipURL')
   click(k);ready(p,'!!recording')
-  p.wait_for_timeout(1000);click('record')
-  ready(p,"!busy&&!!clipURL&&$('clip').readyState>=2",10)
+  p.wait_for_timeout(1000)
+  canvas_rgb=p.evaluate("Array.from($('movie').getContext('2d').getImageData(350,400,1,1).data)")
+  # A reused video element can report loaded data before the new frame is presented.
+  p.evaluate('''()=>{
+   const v=$('clip'),old=clipURL
+   window.presentedTake=null
+   function presented(_,meta){
+    if(v.currentSrc===clipURL && clipURL!==old){
+     window.presentedTake={url:v.currentSrc,time:meta.mediaTime}
+    }else v.requestVideoFrameCallback(presented)
+   }
+   v.requestVideoFrameCallback(presented)
+  }''')
+  click('record')
+  ready(p,"!busy&&!!clipURL&&window.presentedTake?.url===clipURL&&$('clip').currentSrc===clipURL&&$('clip').readyState>=2",10)
+  ok('new clip decoded after '+k,p.evaluate('clipURL')!=previous)
+  print('source RGB',canvas_rgb,'presented time',p.evaluate('presentedTake.time'),flush=True)
  def sample(x,y):
   return p.evaluate("""([x,y])=>{
    const v=$('clip'),c=document.createElement('canvas'),g=c.getContext('2d')
-   g.drawImage(v,-x,-y);return [...g.getImageData(0,0,1,1).data].slice(0,3)
+   c.width=v.videoWidth;c.height=v.videoHeight
+   g.drawImage(v,0,0);return [...g.getImageData(x,y,1,1).data].slice(0,3)
   }""",[x,y])
  p.fill('#eventName','Camotes Motion');settings()
  ok('raw hides effects',p.is_hidden('#filmPanel'))
@@ -94,7 +111,8 @@ with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
  camera();choose('filmCorner','lowerRight');choose('filmLook','none');choose('filmLight','100');choose('filmContrast','100')
  record('retakeVideo')
  ok('new take retained beside first',p.evaluate('priorTake===originalTake&&clipBlob!==originalTake'))
- ok('retake restores camera color',sample(350,400)[0]>170 and sample(350,400)[1]<90)
+ rgb=sample(350,400);print('decoded retake RGB',rgb,flush=True)
+ ok('retake restores camera color',rgb[0]>170 and rgb[1]<90)
  ok('lower overlay clears caption',sample(680,570)[0]<65 and sample(680,570)[1]>55)
  p.locator('#clipBox').scroll_into_view_if_needed();p.screenshot(path='evidence/video-retake.png')
  click('swapVideo');ready(p,"$('clip').readyState>=2")
