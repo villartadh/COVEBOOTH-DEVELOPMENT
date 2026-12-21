@@ -19,7 +19,7 @@ Camera denied or busy → close other camera apps, check browser permissions or 
 ## Supervised guest sessions
 
 1. Select an event and layout, connect a camera and clear existing photos. For a practice sequence in Studio choose Capture sequence. Cancel session discards the current batch.
-2. Choose Guest mode and set a temporary 4–8 digit PIN. Always keep a staff member present. A same-tab reload requires the PIN while tab storage survives. Keep the PIN available to the supervising operator.
+2. Choose Guest mode and set a temporary 4–8 digit PIN. Always keep a staff member present. You will need the PIN again after a reload or browser restart. Use a dedicated, persistent browser profile. Keep the PIN available to the supervising operator.
 3. Have the guest select Start session. The booth takes the required number of poses using the selected countdown. Retake all clears the set. Save & finish saves one print and clears the preview. The review timer discards an undecided set after 60 seconds by default. Discard session clears it immediately.
 4. Choose Operator, enter the PIN and confirm to return to Studio. This clears unsaved guest poses and disconnects the camera.
 
@@ -441,7 +441,7 @@ Choose **Cancel GIF** or press **Esc** while the progress window is open. You ca
 
 Before a session, connect the camera, enter the event name and run **Setup check**. Resolve items under Guest setup and run again. Review Other tools for any optional features you intend to use. Test a real capture and paper print separately.
 
-If the tab reloads during guest mode, ask the operator to enter the original temporary PIN. Studio will reopen with the camera disconnected. Recheck the event settings, reconnect and start a new session. Unsaved photos are lost. Normal PIN exit clears the guard. If the PIN is unavailable or the tab data is damaged, staff should close that tab and open Cove in a fresh tab. Keep browser and Windows controls under staff supervision.
+If the tab reloads during guest mode, ask the operator to enter the original temporary PIN. Studio will reopen with the camera disconnected. Recheck the event settings, reconnect and start a new session. Unsaved photos are lost. Normal PIN exit clears the guard. Opening another tab does not reset the PIN. If the PIN is lost or storage is damaged, keep the device supervised and contact the operator responsible for recovery. Avoid clearing browser data, which can erase the gallery. Keep browser and Windows controls under staff supervision.
 
 
 
@@ -546,3 +546,14 @@ After a browser interruption, open the same copy of Cove in the same browser pro
 - **No receipt** can mean that no save started, an older version was used or local data is unavailable. Confirm the browser profile and check the backup.
 
 Only the latest attempt is retained. The receipt stores a random identifier, timestamps and counts. It contains no event names, photos or filenames. Checking a backup does not replace it. A receipt is not a backup.
+
+
+### Guest mode in multiple tabs
+
+Before an event, save your work, close extra tabs and test with a disposable session. Choose a PIN that the operator can retain securely. This also applies to rehearsals. End guest mode before updating or rolling back.
+
+- If another Cove tab shows **Session interrupted**, use the active booth tab to exit with the PIN. A second tab cannot end the active booth session.
+- If the browser restarted, open the same file in the same profile and enter the original PIN. Confirm the event settings and reconnect the camera.
+- If guest mode cannot start, check that the browser allows local and tab storage, Web Locks and Web Crypto.
+
+The guard depends on shared browser storage and protects the Studio screen only. Always supervise the booth. A different profile, an older build or removed browser data may expose Studio. Use Windows kiosk controls for operating-system restrictions.

@@ -114,3 +114,8 @@ Repeat with representative event photos on Windows. Distinct images, filesystem 
 ## 0.44.0 forced browser shutdown
 
 Run python restore_crash_test.py on an isolated test system with Playwright Chromium. The test starts a dedicated temporary profile, seeds one print and pauses a test-only copy of the worker inside the transaction after 25 of 36 records. It stops only the test browser, reopens the same profile and inspects both stores before Gallery can repair summaries. It repeats the shutdown after a completed save with the original application, then verifies counts, payloads, summary IDs and retry behavior. This does not simulate disk loss or machine power failure.
+
+
+## 0.45.0 guest guard
+
+Run profile_guard_test.py with disposable persistent Chromium storage. Verify live peer shielding, cold-tab database deferral, simulated tab marker inheritance, active session ownership, invalid PIN handling, cold browser recovery, authorized cleanup and rollback after storage denial. Repeat manually on the actual Windows booth profile. Browser restart evidence does not establish OS kiosk isolation or survival of a power failure.

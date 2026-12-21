@@ -1,4 +1,4 @@
-"""Verify a read-only trip through 0.14.0 with synthetic 0.44.0 survey data."""
+"""Verify a read-only trip through 0.14.0 with synthetic 0.45.0 survey data."""
 from pathlib import Path
 from ci_fixture import fixture
 from playwright.sync_api import sync_playwright

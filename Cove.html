@@ -4357,10 +4357,10 @@ function pinDialog(practice=false,monitor=false){
  silenceCue()
  $('code').value='';$('codeError').textContent=''
  $('codeTitle').textContent=guest?'Return to Studio':'Start supervised guest mode'
- $('codeHelp').textContent=guest?'Enter the operator PIN. Any unsaved poses will be discarded.':'Choose a temporary 4–8 digit exit PIN. This hides controls in this tab only. Reload requires this PIN to open Studio. Keep staff present.'
+ $('codeHelp').textContent=guest?'Enter the operator PIN. Any unsaved poses will be discarded.':'Choose a temporary 4–8 digit exit PIN. Remember this PIN. It protects Studio across tabs and restarts in this browser profile until you exit guest mode. Keep staff present.'
  if(practice===true){
   $('codeTitle').textContent='Start rehearsal'
-  $('codeHelp').textContent='Choose a temporary 4–8 digit exit PIN. Practice photos and answers will be discarded. Use sample data and keep staff present.'
+  $('codeHelp').textContent='Choose a temporary 4–8 digit exit PIN. Remember it across restarts. Practice photos and answers will be discarded. Use sample data and keep staff present.'
  }else if(monitor){
   $('pin').dataset.entry='monitor'
   $('codeTitle').textContent='View event totals'
@@ -4378,18 +4378,53 @@ on('guest',()=>startGuest(false))
 on('rehearse',()=>startGuest(true))
 on('leave',()=>pinDialog())
 on('cancelPin',()=>closePin())
-// A same-tab reload guard for supervised sessions. This is not OS kiosk isolation.
+// Supervised UI guard. A Web Lock prevents competing owners and an older
+// recovery prompt from ending a newly started guest session.
 const guardKey='Cove.guest.v1'
 let restoring=false,checkingPIN=false,failures=0,retryAt=0
+let releaseGuest=null,guardRecord=null,studioStarted=false
 function guardAvailable(){
  try{
-  if(!crypto.subtle||!window.sessionStorage)return false
+  if(!crypto.subtle||!navigator.locks)return false
   const key=guardKey+'.probe.'+crypto.randomUUID()
-  sessionStorage.setItem(key,'1')
-  const ok=sessionStorage.getItem(key)==='1'
-  sessionStorage.removeItem(key)
-  return ok
+  for(const store of [sessionStorage,localStorage]){
+   store.setItem(key,'1')
+   const ok=store.getItem(key)==='1'
+   store.removeItem(key)
+   if(!ok)return false
+  }
+  return true
  }catch{return false}
+}
+function claimGuest(record,attempt){
+ return new Promise((resolve,reject)=>{
+  navigator.locks.request(guardKey,{ifAvailable:true},async lock=>{
+   if(!lock||localStorage.getItem(guardKey)!==null||attempt!==pinAttempt||!stream||!$('pin').open){
+    resolve(false);return
+   }
+   sessionStorage.setItem(guardKey,record)
+   try{localStorage.setItem(guardKey,record)}
+   catch(e){sessionStorage.removeItem(guardKey);throw e}
+   guardRecord=record
+   await new Promise(done=>{releaseGuest=done;resolve(true)})
+  }).catch(reject)
+ })
+}
+async function endGuard(record){
+ const clear=()=>{
+  const current=localStorage.getItem(guardKey)
+  if(current!==null&&current!==record)return false
+  sessionStorage.removeItem(guardKey)
+  if(current!==null)localStorage.removeItem(guardKey)
+  guardRecord=null
+  return true
+ }
+ if(releaseGuest){
+  if(!clear())return false
+  releaseGuest();releaseGuest=null
+  return true
+ }
+ return navigator.locks.request(guardKey,{ifAvailable:true},lock=>!!lock&&guardRecord===record&&clear())
 }
 async function verifier(value,salt){
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits'])
@@ -4400,21 +4435,52 @@ function openStudio(){
  restoring=false
  document.documentElement.classList.remove('boot')
  $('cancelPin').hidden=false
- sync();run(init)
+ if(!studioStarted){studioStarted=true;sync();run(init)}
+}
+function showGuard(record){
+ if(guest||releaseGuest||restoring&&guardRecord===record)return
+ guardRecord=record;restoring=true;pinAttempt++
+ document.documentElement.classList.add('boot')
+ if(studioStarted){endWatch();disconnect();silenceCue()}
+ $('code').value='';$('codeError').textContent=''
+ $('codeTitle').textContent='Session interrupted'
+ $('codeHelp').textContent='Studio is locked. If the booth is running in another tab, end guest mode there. Otherwise enter the operator PIN to return to Studio.'
+ $('cancelPin').hidden=true
+ if(!$('pin').open)$('pin').showModal()
+ $('code').focus()
 }
 function startBooth(){
  let saved
- try{saved=sessionStorage.getItem(guardKey)}catch{
-  // Storage unavailable on a reload must not silently expose Studio.
-  if(performance.getEntriesByType('navigation')[0]?.type==='reload')saved='unavailable'
- }
- if(saved===null||saved===undefined)return openStudio()
- restoring=true
- $('codeTitle').textContent='Session interrupted'
- $('codeHelp').textContent='Call the operator. Unsaved photos were cleared. Enter the temporary PIN to return to Studio, then reconnect the camera.'
- $('cancelPin').hidden=true
- $('pin').showModal();$('code').focus()
+ try{saved=localStorage.getItem(guardKey)??sessionStorage.getItem(guardKey)}
+ catch{saved='unavailable'}
+ if(saved===null)return openStudio()
+ showGuard(saved)
 }
+function syncGuard(){
+ if(guest||releaseGuest)return
+ let record
+ try{record=localStorage.getItem(guardKey)}catch{showGuard('unavailable');return}
+ if(record!==null){showGuard(record);return}
+ if(restoring){
+  try{if(sessionStorage.getItem(guardKey)!==null||guardRecord==='unavailable')return}
+  catch{return}
+  closePin();openStudio()
+ }
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==guardKey&&e.key!==null)return
+ // A duplicate tab can inherit the owner's tab-scoped copy. Retire only
+ // that exact copy when the matching shared session ends.
+ if(restoring&&e.key===guardKey&&e.newValue===null&&e.oldValue===guardRecord){
+  try{
+   if(e.storageArea===localStorage&&sessionStorage.getItem(guardKey)===e.oldValue)
+    sessionStorage.removeItem(guardKey)
+  }catch{return}
+ }
+ syncGuard()
+})
+window.addEventListener('focus',syncGuard)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncGuard()})
 // Clear before closing. A queued close event can otherwise retain the old PIN
 // briefly or erase input in a newly opened prompt.
 function closePin(){
@@ -4443,7 +4509,7 @@ $('pinForm').onsubmit=async e=>{
  $('codeError').textContent='Checking…'
  try{
   if(guest||restoring){
-   const saved=JSON.parse(sessionStorage.getItem(guardKey))
+   const record=guardRecord,saved=JSON.parse(record)
    if(!saved||!Array.isArray(saved.salt)||saved.salt.length!==16||typeof saved.hash!=='string')throw Error()
    if(await verifier(value,new Uint8Array(saved.salt))!==saved.hash){
     if(++failures>=5)retryAt=performance.now()+5000
@@ -4467,7 +4533,10 @@ $('pinForm').onsubmit=async e=>{
     closePin();showMonitor()
     return
    }
-   sessionStorage.removeItem(guardKey)
+   if(!await endGuard(record)){
+    $('codeError').textContent='End guest mode in the active booth tab first.'
+    return
+   }
   }else{
    const salt=crypto.getRandomValues(new Uint8Array(16))
    const hash=await verifier(value,salt)
@@ -4479,10 +4548,14 @@ $('pinForm').onsubmit=async e=>{
      closePin();return
     }
    }
-   sessionStorage.setItem(guardKey,JSON.stringify({salt:[...salt],hash}))
+   if(!await claimGuest(JSON.stringify({salt:[...salt],hash}),attempt)){
+    syncGuard()
+    $('codeError').textContent='Another session started or the camera changed. Check the booth tab.'
+    return
+   }
   }
  }catch{
-  $('codeError').textContent=guest||restoring?'Session check unavailable. Ask the operator to close this tab and reopen Cove.':'Guest mode needs tab storage and Web Crypto. Check browser permissions.'
+  $('codeError').textContent=guest||restoring?'Session check unavailable. Ask the operator to check storage permissions.':'Guest mode needs browser storage, Web Locks and Web Crypto. Check browser permissions.'
   return
  }finally{checkingPIN=false;submit.disabled=$('cancelPin').disabled=false}
  failures=retryAt=0
@@ -7758,7 +7831,7 @@ for(const [id,practice] of [['launchPractice',true],['launchLive',false]]){
    startGuest(practice)
    if(!practice){
     $('codeTitle').textContent='Go live • '+$('eventName').value.trim()
-    $('codeHelp').textContent='Live sessions save photos and survey answers. Set a temporary 4–8 digit exit PIN. Setup will be checked again. Keep staff present.'
+    $('codeHelp').textContent='Live sessions save photos and survey answers. Set a temporary 4–8 digit exit PIN. Remember it across restarts. Setup will be checked again. Keep staff present.'
    }
   }catch(e){resetCheck(e.message)}
  })
@@ -7813,7 +7886,7 @@ async function checkBooth(){
   add('Camera',active,active?describeCamera(currentCamera()):'',navigator.mediaDevices?.getUserMedia?'Connect a camera in Studio and run again.':'Camera API unavailable. Check browser access.')
   add('Event name',!!$('eventName').value.trim(),'Event name entered.','Enter an event name in Studio.')
   add('Studio session',!shots.length&&!clipURL&&!watcher,'No active Studio session.','Finish the current photos, video or folder import before starting guest mode.')
-  add('Guest PIN',guardAvailable(),'Tab storage and Web Crypto available. Staff supervision required.','Allow tab storage and Web Crypto before starting guest mode.')
+  add('Guest PIN',guardAvailable(),'Profile storage, Web Locks and Web Crypto available. Staff supervision required.','Allow tab storage, local storage, Web Locks and Web Crypto before starting guest mode.')
   const review=rows.filter(row=>row.status!=='OK').length
   const summary=document.createElement('h3')
   summary.textContent=review?'Guest setup • '+review+' to review':'Guest setup • basic checks passed'
@@ -7827,7 +7900,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.44.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.45.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}

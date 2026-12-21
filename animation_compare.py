@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as root,sync_playwright() as pw:
   img.putpixel((240,180),[(255,0,0),(0,255,0),(0,0,255)][i]);img.save(f)
   photos.append(f)
  results=[]
- for version,src in [('0.13.0',fixture('v0.13.0-eng.1')),('0.44.0',Path('Cove.html').read_bytes())]:
+ for version,src in [('0.13.0',fixture('v0.13.0-eng.1')),('0.45.0',Path('Cove.html').read_bytes())]:
   path.write_bytes(src)
   p=b.new_page();p.goto(path.as_uri());ready(p,'!!db')
   p.select_option('#layout','strips');p.set_input_files('#files',photos)

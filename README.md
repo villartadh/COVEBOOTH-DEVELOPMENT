@@ -1,4 +1,4 @@
-# Cove Booth 0.44.0 · engineering preview
+# Cove Booth 0.45.0 · engineering preview
 
 [Live milestones and remaining work](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1)
 
@@ -7,6 +7,10 @@ Offline photo and silent video booth with a Windows x64 launcher. Open Cove.html
 ![Cove studio](evidence/studio.png)
 
 The app is self-contained. Cove.exe opens the adjacent HTML through the Windows file association. Keep the pair together. The browser provides camera, storage and print services. Cove is independently implemented and includes an MIT-licensed QR encoder. See THIRD-PARTY-NOTICES.txt. No vendor binaries, templates or artwork are distributed.
+
+## Supervised guest sessions
+
+Keep the operator PIN available until guest mode ends. Studio stays covered in tabs sharing the same browser storage. End guest mode in the active tab. After a restart, use the same PIN in the original browser profile. Keep staff present. Other profiles, cleared storage and Windows controls are outside this guard.
 
 ## Recovering after an interruption
 
@@ -50,7 +54,7 @@ CovePrint reserves a local receipt beside each job. Import it in Print log and c
 
 ## Native setup and accessibility
 
-With Zig 0.13.0 on Linux, run `sh build_setup.sh` to export the original 0.43.0 fixture, test the shared setup code and cross-build CoveSetup.exe. Set ZIG to an absolute compiler path if needed. Keep Cove.html in LF format. Running the installer and running the portable launcher use different locations.
+With Zig 0.13.0 on Linux, run `sh build_setup.sh` to export the original 0.44.0 fixture, test the shared setup code and cross-build CoveSetup.exe. Set ZIG to an absolute compiler path if needed. Keep Cove.html in LF format. Running the installer and running the portable launcher use different locations.
 
 Install axe-core@4.10.3 alongside jsqr@1.4.0 as test dependencies and run `python accessibility_test.py`. The engine runs only in the test page.
 
@@ -138,13 +142,13 @@ In live guest mode, open Event totals with the operator PIN and choose Pause boo
 
 ## Release validation
 
-Read Cove-0.44.0-Windows-Field-Guide.md before field testing. Clone this repository and install the dependencies above. Run python regression.py for automatic test discovery. The default is sequential. The local audit used python regression.py --jobs 4. Run python release_smoke.py for additional media compatibility checks and python release_check.py --evidence for package and evidence verification. The optional --compare-head flag checks Windows executables against the current commit while excluding the COFF timestamp.
+Read Cove-0.45.0-Windows-Field-Guide.md before field testing. Clone this repository and install the dependencies above. Run python regression.py for automatic test discovery. The default is sequential. The local audit used python regression.py --jobs 4. Run python release_smoke.py for additional media compatibility checks and python release_check.py --evidence for package and evidence verification. The optional --compare-head flag checks Windows executables against the current commit while excluding the COFF timestamp.
 
 Build the diagnostic executable last with sh build_diagnostics.sh and Zig 0.13.0. It includes fingerprints of the launcher, setup, two helpers, Cove.html and Windows-Checks.html. Rebuild it after any of those six files changes. For the serializer test set COVE_FIXTURE_DIR to a new empty temporary directory before building and run python verify_probe.py with the same environment. Windows CI uses windows_diagnostics_test.ps1 to check an intact staged copy and a missing worksheet.
 
 ### Running checks without Git history
 
-The compatibility suites and installer build read ten compressed HTML releases from
+The compatibility suites and installer build read eleven compressed HTML releases from
 `ci-fixtures`. The filenames identify the original engineering tags. The helper
 `ci_fixture.py` checks the uncompressed SHA-256 before returning any bytes.
 Keep these files with the project when exporting a source snapshot. A shallow

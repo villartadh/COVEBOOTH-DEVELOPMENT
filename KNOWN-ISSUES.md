@@ -7,7 +7,7 @@
 | D03 | Corrected | Uniform scaling preserves square geometry in the caption test |
 | D04 | Medium | Browser profile and path determine storage. Unsaved frames are volatile, backup omits standalone preferences and original files |
 | D05 | Medium | Only a subset of XML attributes is interpreted. Aspect, overlap and vendor rendering semantics may differ. Check preview |
-| D06 | High | Same-tab reload is guarded while session storage survives. A new tab or cleared storage can expose Studio. Do not deploy unattended |
+| D06 | High | Shared-storage tabs and persistent Chromium restarts were tested. A different profile, older build or cleared storage can expose Studio. Do not deploy unattended |
 
 Major missing workflows and unresolved acceptance gates are tracked in FEATURE-PARITY-MATRIX.md and TEST-PLAN.md. No release clearance.
 
