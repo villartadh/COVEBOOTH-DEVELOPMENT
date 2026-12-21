@@ -109,3 +109,8 @@ Use an isolated Chromium process for each check and restore. The local fixture c
 | Restore | 442 MiB | 358 MiB | 0.91 s | 3.48 s |
 
 Repeat with representative event photos on Windows. Distinct images, filesystem caching, background processes and browser versions can change results. Run backup_stream_test.py for the automated correctness checks.
+
+
+## 0.44.0 forced browser shutdown
+
+Run python restore_crash_test.py on an isolated test system with Playwright Chromium. The test starts a dedicated temporary profile, seeds one print and pauses a test-only copy of the worker inside the transaction after 25 of 36 records. It stops only the test browser, reopens the same profile and inspects both stores before Gallery can repair summaries. It repeats the shutdown after a completed save with the original application, then verifies counts, payloads, summary IDs and retry behavior. This does not simulate disk loss or machine power failure.

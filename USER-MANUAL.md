@@ -535,3 +535,14 @@ In Gallery, older photos may need indexing. Return to Studio to pause after the 
 Use **Cancel backup check** while Cove is checking photos. No records are written during validation. Once saving starts, cancellation is unavailable. Keep the window open until the restored and skipped counts appear. Reopen Gallery and check the counts after an interruption. Retrying skips saved IDs. Use the complete folder in a current Edge or Chrome profile that allows local storage and background workers.
 
 The limits remain 150 MB and 5,000 records. Standard Cove exports are checked in chunks. Reordered JSON may require more memory. Large files can take longer to restore. The check is a preview and the gallery can change before the merge.
+
+
+### Read the last restore receipt
+
+After a browser interruption, open the same copy of Cove in the same browser profile and select Gallery. The most recent prints-only restore that reached the save stage leaves a local receipt.
+
+- **Added and skipped** means the transaction finished. These figures describe that restore, even if someone later deletes photos.
+- **No completion recorded** means Cove recorded the start of saving. Check whether another tab is still restoring. Once it has stopped, use Check backup with the original JSON. Review any conflicting IDs before you retry.
+- **No receipt** can mean that no save started, an older version was used or local data is unavailable. Confirm the browser profile and check the backup.
+
+Only the latest attempt is retained. The receipt stores a random identifier, timestamps and counts. It contains no event names, photos or filenames. Checking a backup does not replace it. A receipt is not a backup.

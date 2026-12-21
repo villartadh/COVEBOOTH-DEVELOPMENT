@@ -466,7 +466,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
 <small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Preview is mirrored. Output is unmirrored.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -6955,6 +6955,7 @@ async function gallery(rebuild=false){
  if(!names.size)picker.add(new Option('No saved events',''))
  if(previous&&names.has(eventKey(previous)))picker.value=names.get(eventKey(previous))
  await render()
+ if(active())await showRestoreReceipt()
  if(limited)say('Storage full. Gallery is readable but summaries could not be saved.',true)
 }
 function localDay(iso){
@@ -7085,23 +7086,50 @@ async function* backupRows(file,progress){
  }
  check(phase==='done','Invalid or incomplete backup')
 }
+// One latest-attempt marker per local gallery. Never retain the source file.
+const receiptKey='restore/last'
+let receiptRead=0
+async function showRestoreReceipt(){
+ const token=++receiptRead,box=$('restoreReceipt')
+ const entry=await tx('options','readonly',s=>s.get(receiptKey))
+ if(token!==receiptRead)return
+ box.hidden=!entry
+ if(!entry)return
+ const stamp=new Date(entry.finished||entry.started).toLocaleString()
+ box.textContent=entry.finished
+  ? 'Last photo restore • '+stamp+' • '+entry.added+' added, '+(entry.total-entry.added)+' skipped. Counts reflect that restore only.'
+  : 'Photo restore started '+stamp+' • '+entry.total+' photos. No completion recorded. If another tab is restoring, wait. Otherwise use Check backup before retrying.'
+}
+async function markRestore(total){
+ const entry={id:crypto.randomUUID(),started:Date.now(),total}
+ const t=db.transaction('options','readwrite',{durability:'strict'})
+ await new Promise((resolve,reject)=>{
+  t.oncomplete=resolve
+  t.onabort=()=>reject(t.error||Error('Cannot record restore attempt. Nothing imported.'))
+  t.objectStore('options').put(entry,receiptKey)
+ })
+ return entry
+}
 // A dedicated worker can synchronously read one validated Blob at a time
 // inside IndexedDB callbacks without yielding the transaction or blocking UI.
 function mergeWorker(){
- self.onmessage=({data})=>{
+ self.onmessage=({data:{rows:data,entry,key}})=>{
   const reader=new FileReaderSync()
   const req=indexedDB.open('CoveBooth',1)
   const fail=()=>postMessage({error:'Restore failed. Nothing imported. Check available storage.'})
   req.onupgradeneeded=()=>req.transaction.abort()
   req.onerror=fail
   req.onsuccess=()=>{
-   const db=req.result,t=db.transaction(['prints','options'],'readwrite')
+   const db=req.result,t=db.transaction(['prints','options'],'readwrite',{durability:'strict'})
    const prints=t.objectStore('prints'),options=t.objectStore('options')
    let i=0,added=0
    t.oncomplete=()=>{db.close();postMessage({added})}
    t.onabort=()=>{db.close();fail()}
    function next(){
-    if(i===data.length)return
+    if(i===data.length){
+     options.put({...entry,added,finished:Date.now()},key)
+     return
+    }
     const {id,blob}=data[i++],q=prints.getKey(id)
     q.onsuccess=()=>{
      try{
@@ -7111,11 +7139,16 @@ function mergeWorker(){
        insertPrint(prints,options,row)
        added++
       }
+      if(i%25===0)postMessage({progress:i})
       next()
      }catch{t.abort()}
     }
    }
-   next()
+   const current=options.get(key)
+   current.onsuccess=()=>{
+    if(current.result?.id!==entry.id){t.abort();return}
+    next()
+   }
   }
  }
 }
@@ -7125,10 +7158,19 @@ async function mergeValidated(rows){
  let worker
  try{
   worker=new Worker(url)
+  const entry=await markRestore(rows.length)
+  $('restoreReceipt').hidden=true
   return await new Promise((resolve,reject)=>{
-   worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.added)
+   worker.onmessage=({data})=>{
+    if(data.progress){
+     $('backupInfo').textContent='Saving verified prints • '+data.progress+' / '+rows.length+'. Keep this window open.'
+     return
+    }
+    if(data.error)reject(Error(data.error))
+    else resolve(data.added)
+   }
    worker.onerror=worker.onmessageerror=()=>reject(Error('Restore worker unavailable. Check the gallery before retrying.'))
-   worker.postMessage(rows)
+   worker.postMessage({rows,entry,key:receiptKey})
   })
  }finally{worker?.terminate();URL.revokeObjectURL(url)}
 }
@@ -7171,7 +7213,7 @@ async function processBackup(file,restore){
  }catch(e){
   const message=e instanceof SyntaxError?'Invalid JSON.':e.message
   panel.textContent=stopBackup?'Cancelled. Nothing was imported.':(restore?'Restore • ':'Backup check failed. Nothing was imported. ')+message
-  if(restore)say(message,true)
+  if(restore){say(message,true);await showRestoreReceipt()}
  }finally{
   backupReading=false;cancel.hidden=true
   $('studio').disabled=$('restore').disabled=$('checkBackup').disabled=false
@@ -7785,7 +7827,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.43.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.44.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}

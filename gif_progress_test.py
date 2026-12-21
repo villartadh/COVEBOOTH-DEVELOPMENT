@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as root,sync_playwright() as pw:
    terminate(){closedWorkers++;super.terminate()}
   }
  }""")
- current,count=probe('0.43.0 worker')
+ current,count=probe('0.44.0 worker')
  ok('identical 960 by 720 return loop',current==baseline)
  ok('event loop runs during export',count>0)
  ok('four unique frames compressed once',p.evaluate('posts===4&&closedWorkers===1'))
@@ -72,11 +72,11 @@ with tempfile.TemporaryDirectory() as root,sync_playwright() as pw:
  p.click('#previewGif');p.keyboard.press('Escape');ready(p,'!busy&&!encodingJob')
  ok('escape skips preview',p.evaluate("!bounceURL&&!$('loopDialog').open"))
  p.evaluate("void (window.Worker=class {constructor(){throw Error('Unavailable')}})")
- fallback,count=probe('0.43.0 local fallback')
+ fallback,count=probe('0.44.0 local fallback')
  ok('local encoder yields',count>0)
  ok('local output unchanged',fallback==baseline)
  p.evaluate("void (window.Worker=class {postMessage(){this.onerror(new Event('error'))} terminate(){}})")
- retry,_=probe('0.43.0 worker error')
+ retry,_=probe('0.44.0 worker error')
  ok('failed worker recovers identical bytes',retry==baseline)
  p.evaluate("void (window.Worker=nativeWorker)")
  p.click('#previewGif');ready(p,"$('loopDialog').open&&!busy")
