@@ -41,3 +41,7 @@ The monitor uses the supervised guest PIN and keeps the reload guard in place. I
 Pause requires the authenticated live monitor. The break screen releases the camera and hides the current guest view. Draft photos and answers remain in memory. Resume and Studio exit each require the operator PIN. End the session before leaving a station unattended. Do not transfer an unfinished round to another guest.
 
 Client details and dates may accompany setup and event exports. Keep exports private. Favorites, display preferences and archive flags are local. Guest-facing action failures use a short recovery message.
+
+## Guest media
+
+Use an isolated profile and supervise guest sessions. Recording uses video tracks only. Guest clips are local, unencrypted browser records created on explicit acceptance. Remove clips individually. External copies persist independently. The system share menu requires a fresh operator opt-in after reload and a guest confirmation. It may reveal OS accounts, recent destinations and contacts. Leave it disabled unless those risks are controlled. No hosted delivery service is configured.

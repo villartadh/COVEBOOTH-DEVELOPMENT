@@ -1,3 +1,33 @@
+# Guest creative tools • 0.47.0
+
+## Offer a recording
+
+1. Name the event and connect a camera. Set **Guest video** to **Offer silent video** or choose a **Guest animation** option. Choose recording length and framing under **Silent video settings**. Set GIF size and playback speed under **GIF & Boomerang settings**. Save startup settings or replace the saved event setup.
+2. Leave guest surveys off for recording events. When any survey is configured, the booth offers the photo flow only. Recording is separate from the normal photo review. Video requires WebM support and never requests microphone access.
+3. Rehearse using **Video message**, **Photo GIF** or **Boomerang**. Guests decide when to start recording. Photo GIF captures four poses about 0.9 seconds apart. Boomerang uses eight frames and returns through six intermediate frames. Video can stop early. Rehearsal discards everything.
+4. In a live session the guest chooses **Save for host** or **Discard**. Retake replaces the temporary clip. The review timer also applies to the recording start screen. Leaving the tab before saving clears the draft. A failed save can be retried while review is active.
+5. Return to Studio with the PIN and choose **Gallery → Guest videos & GIFs**. This list covers all local events. Select one, preview it and download it. Verify the file, then delete it when retention ends. Saved clips are separate from Studio video recovery, photo totals, print reports and all photo or event backups. They remain in this browser profile until deleted or browser storage is lost.
+
+![Guest review with a simulated camera](evidence/guest-video.png)
+
+## Customize guest screens
+
+Open **Session screens**. Each tab has a heading and accent override. Choices, Adjustments, Decorate, Retake, Motion, Clip review, Sharing and Pause join Countdown, Survey, Review and Thank you. Reset affects the selected page. Apply and save the event to retain changes. Use **Guest branding** for welcome layout and **Guest screen & pose timing** for camera prompts. Safety disclosures and PIN controls stay fixed.
+
+Enable **Guest drawing and stickers** to show **Decorate** at review. Drag the pen or tap a sticker position. Choose a color and size. Undo and redo affect the current drawing. Apply composites the artwork into the finished sheet. Cancel leaves existing edits intact. Capture frames remain unchanged. Artwork is flattened in the saved image. For twin strips, decorate both halves if you want both copies marked.
+
+![Decorating a simulated photo](evidence/decorate.png)
+
+## Export other print sizes
+
+Complete a Studio photo session. Choose **Print sizes**. Select 2 × 6, 4 × 6, 5 × 7, 6 × 8, 6 × 6 or a custom size between 1 and 12 inches per side. Use **Swap sides** for alternate orientation. Fit leaves white borders. Fill crops the center. Inspect the preview and download the JPEG or PDF. Print the PDF at actual size and check a physical test sheet. A 2 × 6 export from the built-in twin-strip layout uses its first strip. Other layouts use the whole composition. Larger output cannot restore detail missing from the source.
+
+The master layout, Gallery, calibration and direct print queue still use the original 4 × 6 format. The new sizes are separate exports. External prints are outside the booth job log and duplicate controls.
+
+## Supervised sharing
+
+Use **Supervised device sharing** only on an isolated device configured for this purpose. Enable it after each reload if the browser supports file sharing. Live guests can choose **Share photo**, then **Open share menu**. The current JPEG goes to the system picker without event or client fields. Cancel returns to review. A closed picker does not prove delivery. The OS may display contacts or retain files outside Cove. Do not enable this on a personal device or rely on it for unattended delivery.
+
 # Set up your booth
 
 1. Select **New event**. Enter a unique name. Client and date are optional. Choose countdown, guest adjustments, print layout and welcome style. Use **Digital only** for practice.

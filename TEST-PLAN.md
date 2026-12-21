@@ -123,3 +123,7 @@ Run profile_guard_test.py with disposable persistent Chromium storage. Verify li
 ## Studio 0.46.0
 
 Run python studio_test.py for the six-step wizard, reversible archive, client exclusion, placement redo, 12 presets, local favorites, retake cap and 84 simulated display cases. Manually repeat on physical devices. Confirm printer and paper separately.
+
+## 0.47.0 guest media
+
+Run guest_video_test.py, creative_guest_test.py and guest_pages_test.py. Use disposable test data. Verify a silent WebM and both GIF modes, explicit save and delete, discard on timeout, guest boundary cleanup, drawing, physical PDF dimensions, JPEG density and a simulated system picker. Verify the OS picker and actual printed size separately in the field.

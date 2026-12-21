@@ -71,7 +71,7 @@ Polygon masks use straight edges and integer percentages. They apply to still pr
 
 ## Video retention and playback
 
-Retakes and recovery are operator tools. The app records silent WebM. Playback and timing depend on the browser, camera and available resources. A first-frame decode check cannot guarantee playback of every frame. Keep the tab visible and verify the downloaded clip. Reusing an event name reuses its local recovery slot. Clearing browser data can permanently remove it.
+Studio take recovery is operator-only. Guest retakes discard the previous take. The app records silent WebM. Playback and timing depend on the browser, camera and available resources. A first-frame decode check cannot guarantee playback of every frame. Keep the tab visible and verify the downloaded clip. Reusing an event name reuses its local recovery slot. Clearing browser data can permanently remove it.
 
 ## Camera control limits
 
@@ -88,3 +88,7 @@ The queue tracks operator actions. Cove cannot verify browser download completio
 ## Studio preview
 
 [Redesign checklist](REDESIGN.md) lists limitations. Guided setup saves a named configuration. Device and output choices apply to the current check. Favorite flags and archived state are local. Older versions may show archived events or reject newer background styles.
+
+## Guest media and paper
+
+Synthetic capture cannot verify camera drivers. Live guest video and GIF require no survey. Guest clips have separate manual export and deletion. They are excluded from backups and photo activity totals. Browser storage loss or pressure can remove them. External print sizing does not change the native queue. System sharing requires compatible browser support, operator supervision and a private device configuration.

@@ -1,5 +1,11 @@
 # Cove Booth · authoritative project status
 
+21 December 2026 • 0.47.0 engineering preview • Guest media and print export
+
+See [issue #1](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1) for verification. Upgrade from the exact 0.46.0 build. New settings default off. Video and animated guest clips use separate local records. Download clips individually before cleanup or rollback. Photo backups do not include them. Added ink and stamps, eight more screen overrides, optional supervised device sharing, and 300 dpi print exports. Native printing stays 4 × 6. Managed file delivery, physical hardware and all 38 field cases remain pending.
+
+## Earlier checkpoints
+
 21 December 2026 • 0.46.0 engineering preview • Studio redesign
 
 See [issue #1](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1) for current CI results and [the interface review](REDESIGN.md) for remaining work. Baseline 0.45.0 passed 53 public suites. This change adds six-step setup, navigation, guest viewport sizing, local display preferences, welcome design tools, review rules and favorites. Home uses summary data only. The installer accepts the exact 0.45.0 predecessor. Back up and exit guest mode before updating. Keep staff present and use test data. All 38 field cases remain open.

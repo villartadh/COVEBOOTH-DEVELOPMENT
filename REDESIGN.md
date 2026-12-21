@@ -2,6 +2,18 @@
 
 This engineering build uses the existing offline HTML application, IndexedDB stores and schema, media capture and rendering functions. The Windows launcher, camera and print helpers retain their existing interfaces. The installer and diagnostics are rebuilt for the new application. No device or service is marked ready by default.
 
+## 0.47.0 additions
+
+- [x] Offer guest silent WebM, four-pose GIF and boomerang with explicit local save and discard.
+- [x] Customize headings and accents on eight additional guest screens.
+- [x] Apply pen and sticker overlays with undo and redo.
+- [x] Export selected sizes as PDF or JPEG with 300 dpi rasters.
+- [x] Exercise supervised photo handoff to a simulated OS picker.
+- [ ] Verify managed account isolation and external delivery. Complete full page editing and native paper support.
+
+![Guest motion review with synthetic camera](evidence/guest-video.png)
+![Drawing with synthetic camera](evidence/decorate.png)
+
 ## Before and after
 
 Same 1366 × 768 Chromium viewport, sample event and synthetic test camera. The green frame is Chromium test video. No real guest photographs appear here.
@@ -27,7 +39,7 @@ Same 1366 × 768 Chromium viewport, sample event and synthetic test camera. The 
 - [ ] Validate physical camera controls, autofocus, disconnection and reconnect behavior, printer queue behavior, paper margins and failed-job recovery on target devices. The browser has no reliable physical printer status.
 - [ ] Verify Windows 100%, 125% and 150% scaling, Android tablets, supervised kiosk restrictions, assistive technology, extended load and five-minute onboarding with first-time operators.
 - [ ] Add automatic configuration history and recovery of unfinished drafts with explicit privacy and retention choices. Existing recovery covers saved records and backups. Original camera frames are temporary.
-- [ ] Extend the guest experience picker beyond photo layouts and looks. GIF, boomerang and silent video remain operator workflows. Guest video, multilingual UI, intro media, drawing, stickers, AI effects and per-pose automatic approval remain open.
+- [ ] Extend the guest experience picker beyond photo layouts and looks. Multilingual UI, intro media, advanced artwork, AI effects and per-pose automatic approval remain open.
 - [ ] Complete freeform editing across all guest pages, custom fonts, media, actions, layer locks, resize and rotation, global style transfer, rulers, zoom, presets and autosave history.
 - [ ] Extend all rendering, backup validation, PDF and printer paths together for 5 × 7, 6 × 8, square, custom paper, independent strips, bleed and transparent output. Verify placement against physical results.
 - [ ] Add secure self-service download and email delivery, guest print quantities, live job feedback, original preservation and automatic retention. Current sharing and printing require an operator. QR links require an existing reachable destination. Never assume delivery from opening a link.

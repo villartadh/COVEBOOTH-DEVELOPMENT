@@ -521,6 +521,81 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 </div><p id="guideProblem" role="alert"></p><div class="row"><button id="guideBack">Back</button><button class="primary" id="guideNext">Next</button></div>
 </dialog>
 <div role="status" id="msg">Opening local collection…</div>
+<style>
+#guestMovie[open]{display:flex;flex-direction:column;gap:12px;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#18181b;color:white;padding:clamp(12px,2vmin,32px);text-align:center}
+#guestMovie h2{font-size:clamp(20px,3vmin,40px);margin:0}
+#movieStage{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:16px;background:#09090b}
+#movieStage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#movieStage #filmCount{display:grid;place-items:center;font-size:clamp(44px,12vmin,144px);text-shadow:0 2px 12px #000}
+#guestMovie .row{justify-content:center;gap:8px}
+#guestMovie button{color:#18181b;padding:12px 22px;font-size:clamp(16px,2vmin,24px)}
+#guestMovie .primary{background:var(--tone,#4f46d3);color:white}
+#movieNotice{font-size:clamp(15px,2vmin,24px);margin:0}
+#movieTime{font-variant-numeric:tabular-nums}
+#clipLibrary{width:min(94vw,760px)}
+#clipLibrary video{width:100%;height:40vh;background:#18181b;border-radius:12px}
+@media(max-height:560px){#guestMovie[open]{gap:6px}#guestMovie button{padding:8px 12px}}
+</style>
+<style>
+#inkDialog[open],#outputDialog[open]{width:min(96vw,1080px);height:94dvh;display:flex;flex-direction:column;gap:12px;padding:16px}
+#inkDialog .row,#outputDialog .row{justify-content:center;gap:8px}
+#inkDialog label,#outputDialog label{margin:0}
+#inkDialog input[type=color]{width:64px;height:44px}
+.canvasSpace{flex:1;min-height:90px;display:grid;place-items:center;position:relative;background:#18181b;border-radius:14px}
+.canvasSpace canvas{position:absolute;max-width:100%;max-height:100%;touch-action:none}
+#inkCanvas{cursor:crosshair}
+#outputDialog input{max-width:100px}
+#inkDialog button[aria-pressed=true]{background:#4338ca;color:white}
+@media(max-height:580px){#inkDialog[open],#outputDialog[open]{gap:4px;padding:8px}#inkDialog button,#outputDialog button{padding:6px 10px}}
+</style>
+<style>
+.guest :is(#guestSend,#inkDialog,#tuneDialog,#redoDialog) button.primary{background:var(--tone);border-color:var(--tone);color:white}
+.guest :is(#guestSend,#inkDialog,#tuneDialog,#redoDialog,#guestChoices) h2{color:var(--tone);overflow-wrap:anywhere}
+#guestSend{width:min(94vw,460px)}
+#guestSendTitle,#movieHeading{overflow-wrap:anywhere}
+#flowTabs{gap:4px}
+</style>
+<dialog id="guestSend" aria-labelledby="guestSendTitle">
+<h2 id="guestSendTitle">Share this photo?</h2><p>Only your current photo will go to the device share menu. Select a destination you trust. The receiving app may keep a copy.</p>
+<div class="row"><button id="sendBack">Cancel</button><button id="sendNow" class="primary">Open share menu</button></div>
+</dialog>
+<dialog id="inkDialog" aria-labelledby="inkTitle">
+<div class="panelHead"><h2 id="inkTitle">Decorate your photo</h2><span id="inkClock"></span><button id="inkCancel">Cancel</button></div>
+<div class="row"><label>Tool<select id="inkTool"><option value="line">Pen</option><option value="heart">Heart</option><option value="star">Star</option><option value="flower">Flower</option><option value="spark">Sparkle</option></select></label>
+<label>Color<input type="color" id="inkColor" value="#ff4165"></label>
+<label>Size<select id="inkSize"><option value="6">Fine</option><option value="12" selected>Medium</option><option value="20">Bold</option></select></label></div>
+<div class="canvasSpace"><canvas id="inkCanvas" aria-label="Draw or tap to place a sticker"></canvas></div>
+<div class="row"><button id="inkUndo">Undo</button><button id="inkRedo">Redo</button><button id="inkClear">Clear</button><button id="inkApply" class="primary">Apply</button></div>
+</dialog>
+<dialog id="outputDialog" aria-labelledby="outputTitle">
+<div class="panelHead"><h2 id="outputTitle">Print size</h2><button id="outputClose">Close</button></div>
+<div class="row"><label>Paper in inches<select id="outputSize"><option value="4,6">4 × 6</option><option value="2,6">2 × 6 strip</option><option value="5,7">5 × 7</option><option value="6,8">6 × 8</option><option value="6,6">6 × 6 square</option><option value="custom">Custom</option></select></label>
+<label id="inWidth" hidden>Width<input id="customW" type="number" min="1" max="12" step=".01" value="5"></label>
+<label id="inHeight" hidden>Height<input id="customH" type="number" min="1" max="12" step=".01" value="7"></label>
+<label>Orientation<select id="outputRotate"><option value="normal">As listed</option><option value="swap">Swap sides</option></select></label>
+<label>Placement<select id="outputFit"><option value="fit">Fit with white borders</option><option value="fill">Fill and crop</option></select></label></div>
+<div class="canvasSpace"><canvas id="outputSheet" aria-label="Final print at selected size"></canvas></div>
+<div id="outputNote" role="status"></div><div class="row"><button id="outputJPEG">Download JPEG</button><button id="outputPDF" class="primary">Download PDF</button></div>
+</dialog>
+<dialog id="guestMovie" aria-labelledby="movieHeading" aria-describedby="movieNotice">
+<h2 id="movieHeading">Video message</h2>
+<div id="movieStage">
+<video id="filmLive" autoplay muted playsinline disablepictureinpicture></video>
+<canvas id="filmCanvas" hidden></canvas>
+<img hidden id="loopReview" alt="Animation preview"><video id="filmReview" muted playsinline disablepictureinpicture disableremoteplayback hidden></video>
+<div id="filmCount"></div>
+</div>
+<p id="movieNotice" role="status"></p><div id="movieTime"></div>
+<div class="row"><button class="primary" id="filmStart">Record silent video</button><button id="filmStop" hidden>Stop recording</button><button id="filmReplay" hidden>Replay</button><button id="filmRetry" hidden>Retake</button><button class="primary" id="filmAccept" hidden>Save for host</button><button id="filmCancel">Cancel</button></div>
+</dialog>
+<dialog id="clipLibrary" aria-labelledby="clipsHeading">
+<div class="panelHead"><h2 id="clipsHeading">Guest videos &amp; GIFs</h2><button id="clipsClose">Close</button></div>
+<label>Saved on this device<select id="clipsList"></select></label>
+<img hidden id="savedLoop" alt="Saved animation" style="width:100%;height:40vh;object-fit:contain"><video id="savedMovie" controls playsinline hidden></video>
+<div class="row"><button id="clipsView">Preview</button><button class="primary" id="clipsExport">Download</button><button id="clipsRemove">Delete clip</button></div>
+<small>Only clips explicitly saved for the host appear here. Download and verify each file before deleting it. Photo backups and event archives exclude videos and GIFs.</small>
+<p id="clipsStatus" role="status"></p>
+</dialog>
 <dialog id="brandDialog" aria-labelledby="brandTitle">
 <div class="panelHead"><h2 id="brandTitle">Guest branding</h2><button id="cancelBrand">Cancel</button></div>
 <div id="brandGrid"><div><div id="brandPreview"><img alt="" hidden><small></small><b></b><span></span></div>
@@ -592,10 +667,10 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 <button id="welcomeCover" hidden><img alt="" hidden><small></small><b></b><span>Tap for camera</span></button>
 <div id="intro"><svg aria-hidden="true" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid slice"><rect width="960" height="500" fill="#292949"/><circle cx="727" cy="189" r="99" fill="#f8c499"/><path fill="#7771b1" d="M0 320Q260 190 480 300T960 180V500H0"/><path fill="#4d4b85" d="M0 196Q193 179 420 318T960 247V500H0"/><path fill="#20233e" d="M0 281Q202 261 335 357T960 339V500H0"/><path fill="none" stroke="#eee2fa" opacity=".32" d="M640 348h126m-145 14h189m-156 13h83m-147 18h171M558 69q12 -6 23 4q5 -10 18 -11M600 94q10 -4 16 3q7 -8 14 -9"/></svg><div><small id="introTag">CAMERA PREVIEW</small><h1 id="introName">Ready for a photo?</h1><p id="introDetail">Connect your camera or add photos to begin.</p></div></div>
 <video id="live" autoplay muted playsinline hidden></video><canvas id="sheet" role="img" aria-label="Composed photo print preview" hidden></canvas><canvas id="movie" hidden></canvas><div id="guides" hidden></div><output id="count"></output></div>
-<footer><button id="connect">Connect camera</button><button class="primary" id="snap" disabled>Capture</button><button id="pick">Add photos</button><button id="tether">Watch camera folder</button><button id="clear">Start over</button><button id="bounce" hidden>Boomerang GIF</button><button id="record" hidden>Record silent video</button><button id="series" hidden>Capture sequence</button><button id="cancelSequence" hidden>Cancel session</button><button id="finish" class="primary" hidden>Save &amp; finish</button><button id="adjustPhotos" hidden>Adjust photos</button><button id="redoPose" hidden>Retake one pose</button><button id="again" hidden>Retake all</button><button id="discardGuest" hidden>Discard session</button><button id="reconnect" hidden>Reconnect camera</button></footer><small id="folderState" role="status" hidden></small>
+<footer><button id="connect">Connect camera</button><button class="primary" id="snap" disabled>Capture</button><button id="chooseGif" hidden>Photo GIF</button><button id="chooseBounce" hidden>Boomerang</button><button id="chooseMovie" hidden>Video message</button><button id="pick">Add photos</button><button id="tether">Watch camera folder</button><button id="clear">Start over</button><button id="bounce" hidden>Boomerang GIF</button><button id="record" hidden>Record silent video</button><button id="series" hidden>Capture sequence</button><button id="cancelSequence" hidden>Cancel session</button><button id="finish" class="primary" hidden>Save &amp; finish</button><button id="guestSendOpen" hidden>Share photo</button><button id="decorate" hidden>Decorate</button><button id="adjustPhotos" hidden>Adjust photos</button><button id="redoPose" hidden>Retake one pose</button><button id="again" hidden>Retake all</button><button id="discardGuest" hidden>Discard session</button><button id="reconnect" hidden>Reconnect camera</button></footer><small id="folderState" role="status" hidden></small>
 <section id="clipBox" hidden><video id="clip" controls playsinline style="width:100%;max-height:290px;background:#102521"></video><div class="row"><button id="downloadVideo">Download WebM</button><button id="retakeVideo">Retake video</button><button id="swapVideo">Switch take</button><button id="keepVideo">Keep local copy</button><button id="discardVideo">Discard clip</button></div></section>
 <input id="files" type="file" multiple accept="image/jpeg,image/png,image/webp" hidden>
-<div class="row" id="review" hidden><button id="save" class="primary">Save to gallery</button><button id="jpeg">Download JPG</button><button id="previewGif">Preview GIF</button><button id="gif">Download GIF</button><button id="pdf">Save PDF</button><button id="shareDraft">Share</button><button id="print">Print 4 × 6</button><button id="retake">Remove last</button></div>
+<div class="row" id="review" hidden><button id="save" class="primary">Save to gallery</button><button id="jpeg">Download JPG</button><button id="previewGif">Preview GIF</button><button id="gif">Download GIF</button><button id="outputOpen">Print sizes</button><button id="pdf">Save PDF</button><button id="shareDraft">Share</button><button id="print">Print 4 × 6</button><button id="retake">Remove last</button></div>
 </div><aside><div class="panelHead"><h2>Session</h2><button id="manage">Event setups</button></div>
 <div class="row"><button id="checkButton">Setup check</button><button id="quickPractice">Rehearse</button></div>
 <label>Event name<input id="eventName" maxlength="50" placeholder="Enter an event"></label>
@@ -611,6 +686,8 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 <label>Photo GIF frame delay<select id="gifDelay"><option>100</option><option>200</option><option>300</option><option>400</option><option selected>600</option><option>800</option><option>1000</option><option>1500</option></select> ms</label>
 <label>Boomerang frame delay<select id="burstDelay"><option>60</option><option>80</option><option selected>120</option><option>160</option><option>200</option><option>300</option></select> ms</label>
 <small id="gifSummary"></small><small>Uses center-cropped photos and the selected Look. Print artwork and captions stay on the print.</small></details>
+<label>Guest animation<select id="offerLoop"><option value="off">Off</option><option value="gif">Photo GIF</option><option value="bounce">Boomerang</option><option value="both">GIF and boomerang</option></select></label><label>Guest video<select id="offerMovie"><option value="off">Off</option><option value="on">Offer silent video</option></select></label>
+<small>Supervised use only. Guest motion requires no survey. Video requires WebM. Clips saved by guests stay here until deleted. Manage them in Gallery → Guest videos &amp; GIFs. Excluded from backups.</small>
 <details id="videoTools"><summary>Silent video settings</summary>
 <label>Frame<select id="movieFrame"><option value="raw">Original camera</option><option value="square">Square · 720 × 720</option><option value="tall">Vertical · 720 × 1280</option><option value="wide">Wide · 1280 × 720</option></select></label>
 <label>Stop after<select id="movieLength"><option>3</option><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option><option>60</option></select> seconds</label>
@@ -630,7 +707,10 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 <input id="branding" type="hidden" hidden value="{}"><button id="editBrand">Guest branding</button>
 <input type="hidden" hidden id="sessionDesign" value="{}"><button id="editFlow">Session screens</button>
 <input hidden type="hidden" id="choicePolicy" value="{}"><button id="editChoices">Guest choices</button>
-<label>Guest photo editing<select id="guestEdits"><option value="off">Off</option><option value="tone">Brightness and contrast</option><option value="looks">Tone and approved looks</option></select></label>
+<details id="sharePermission"><summary>Supervised device sharing</summary>
+<label><input type="checkbox" id="offerSend"> Allow the system share menu for guest photos</label>
+<small id="sendSupport">Only on a dedicated, managed device. The share menu may expose accounts and contacts. Keep staff present. This permission resets on reload.</small></details>
+<label>Guest drawing and stickers<select id="offerInk"><option value="off">Off</option><option value="on">Allow on review</option></select></label><label>Guest photo editing<select id="guestEdits"><option value="off">Off</option><option value="tone">Brightness and contrast</option><option value="looks">Tone and approved looks</option></select></label>
 <label>Retake limit per round<select id="redoLimit"><option value="any">Unlimited</option><option value="0">No retakes</option><option value="1">One</option><option value="2">Two</option><option value="3">Three</option></select></label>
 <label>Discard confirmation<select id="discardPolicy"><option value="direct">Immediate</option><option value="confirm">Ask first</option></select></label>
 <details id="guestTools"><summary>Guest screen &amp; pose timing</summary>
@@ -669,7 +749,7 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
 <small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Mirroring only affects the preview.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><label>View<select id="galleryMode"><option value="grid">Grid</option><option value="list">List</option><option value="session">Group by session</option></select></label><label>Thumbnail size<select id="thumbSize"><option>160</option><option selected>220</option><option>320</option></select></label><button id="onlyStars" aria-pressed="false">Favorites</button></div><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><label>View<select id="galleryMode"><option value="grid">Grid</option><option value="list">List</option><option value="session">Group by session</option></select></label><label>Thumbnail size<select id="thumbSize"><option>160</option><option selected>220</option><option>320</option></select></label><button id="onlyStars" aria-pressed="false">Favorites</button></div><div class="row"><button id="openClips">Guest videos &amp; GIFs</button><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -3486,10 +3566,10 @@ function resetClip(){
 function stopVideo(){
  if(recording?.state==='recording')recording.stop()
 }
-async function videoSource(fail){
+async function videoSource(fail,canvas=$('movie')){
  const mode=$('movieFrame').value
  if(mode==='raw')return {media:stream,release(){}}
- const canvas=$('movie'),camera=$('live')
+ const camera=$('live')
  check(canvas.captureStream&&camera.videoWidth&&camera.videoHeight,'Wait for the camera or select Original camera.')
  const [w,h]={square:[720,720],wide:[1280,720],tall:[720,1280]}[mode]
  canvas.width=w;canvas.height=h
@@ -4161,7 +4241,7 @@ function showPicker(rules,direct){
  availableTemplates=normalizeTemplates($('choiceTemplates').value)
  guestPick={layout:rules.layout[0]||(availableTemplates.length?'design0':$('layout').value),look:rules.look[0]||$('look').value,pace:rules.pace[0],direct}
  choiceButtons('guestLists',rules,false)
- $('guestChoices').showModal()
+ styleStage('choices');$('guestChoices').showModal()
  choiceDeadline=Date.now()+60000
  function tick(){
   const left=Math.ceil((choiceDeadline-Date.now())/1000)
@@ -4208,7 +4288,29 @@ on('beginChoice',async()=>{
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&guest&&!busy&&($('guestChoices').open||operatorBase&&shots.length<poses()))discardGuest()
 })
-const flowStages=['countdown','survey','review','thanks']
+const extraStages={
+ choices:['Choices','Make it yours','Choose a layout and look','Start photos','guestChoices','pickTitle'],
+ tuning:['Adjustments','Adjust photos','Brightness and contrast','Apply edits','tuneDialog','tuneTitle'],
+ ink:['Decorate','Decorate your photo','Draw or place stickers','Apply','inkDialog','inkTitle'],
+ redo:['Retake','Retake one pose','Choose a pose to replace','Take replacement','redoDialog','redoTitle'],
+ motion:['Motion','Video message','Record without sound','Record','guestMovie','movieHeading'],
+ motionReview:['Clip review','Review your clip','Keep a copy for the host or discard it','Save for host','guestMovie','movieHeading'],
+ sharing:['Sharing','Share this photo?','Send a copy to the device share menu','Open share menu','guestSend','guestSendTitle'],
+ pause:['Pause','We’ll be right back','The booth is taking a short break','Resume booth','pauseScreen','pauseTitle']
+}
+const flowStages=['countdown','survey','review','thanks',...Object.keys(extraStages)]
+for(const [key,[name]] of Object.entries(extraStages)){
+ const button=document.createElement('button')
+ button.dataset.step=key;button.textContent=name;$('flowTabs').append(button)
+}
+function styleStage(key){
+ const [,heading,,,panel,title]=extraStages[key],f=sessionDesign()
+ $(title).textContent=guest?f[key+'Heading']||heading:heading
+ const tone=flowTone(f,key)
+ if(guest)$(panel).style.setProperty('--tone',tone)
+ else $(panel).style.removeProperty('--tone')
+ if(key==='pause')$(panel).style.backgroundColor=f.pauseTint?tone:''
+}
 const flowDefaults={Style:'plain',Progress:'off',Save:'',Retake:'',Duration:'0',Note:''}
 function readFlow(raw){
  check(typeof raw==='string'&&raw.length<=3000,'Invalid session design')
@@ -4225,7 +4327,7 @@ function readFlow(raw){
  return out
 }
 const sessionDesign=()=>readFlow($('sessionDesign').value)
-const defaultHeading=stage=>stage==='thanks'?'Thank you!':stage==='survey'?'':$('welcome').value.trim()||$('eventName').value.trim()||'Welcome'
+const defaultHeading=stage=>extraStages[stage]?.[1]||(stage==='thanks'?'Thank you!':stage==='survey'?'':$('welcome').value.trim()||$('eventName').value.trim()||'Welcome')
 function flowTone(f,stage){
  const color=f[stage+'Tint']||readBrand($('branding').value)?.color
  return color?accent(color):({fern:'#125a50',ocean:'#144876',plum:'#713252'}[$('theme').value]||'#125a50')
@@ -4235,6 +4337,12 @@ function renderFlow(){
  const f=flowDraft,k=flowStage
  $('flowSample').style.setProperty('--tone',flowTone(f,k))
  $('flowColorLabel').hidden=!f[k+'Tint']
+ if(extraStages[k]){
+  const [name,heading,caption,action]=extraStages[k]
+  $('flowEyebrow').textContent=name.toUpperCase();$('flowHeadline').textContent=f[k+'Heading']||heading
+  $('flowNumber').hidden=true;$('flowAction').hidden=false
+  $('flowCaption').textContent=caption;$('flowAction').textContent=action;return
+ }
  $('flowEyebrow').textContent={countdown:'POSE 1',survey:'QUESTION 1',review:'REVIEW',thanks:'✓ SAVED'}[k]
  $('flowHeadline').textContent=f[k+'Heading']||defaultHeading(k)||'Your survey question'
  $('flowNumber').hidden=k!=='countdown';$('flowNumber').dataset.style=f.Style
@@ -4263,7 +4371,7 @@ on('editFlow',()=>{flowDraft=sessionDesign();chooseFlow('countdown');$('flowDial
 on('cancelFlow',()=>$('flowDialog').close())
 on('resetFlow',()=>{
  const empty=readFlow('{}')
- for(const key of [flowStage+'Heading',flowStage+'Tint',...({countdown:['Style'],survey:['Progress'],review:['Save','Retake'],thanks:['Duration','Note']}[flowStage])])flowDraft[key]=empty[key]
+ for(const key of [flowStage+'Heading',flowStage+'Tint',...({countdown:['Style'],survey:['Progress'],review:['Save','Retake'],thanks:['Duration','Note']}[flowStage]||[])])flowDraft[key]=empty[key]
  chooseFlow(flowStage)
 })
 on('applyFlow',()=>{
@@ -4352,6 +4460,10 @@ function practiceStatus(){
  $('surveyNotice').textContent=rehearsal?'Rehearsal • Use sample answers. Photos and answers will be discarded.':liveNotice
 }
 function guestControls(done){
+ $('offerMovie').disabled=$('offerLoop').disabled=busy
+ $('chooseGif').hidden=!loopOffered('gif')
+ $('chooseBounce').hidden=!loopOffered('bounce')
+ $('chooseMovie').hidden=!canOfferMovie()
  $('launch').disabled=$('rehearse').disabled=$('guest').disabled=busy||!!shots.length||!!clipURL||!!watcher
  $('bounce').hidden=guest||!!clipURL||!stream||!!shots.length||busy
  $('record').hidden=guest||!!clipURL&&!recording||!stream||!!shots.length
@@ -4372,7 +4484,10 @@ function guestControls(done){
  $('snap').hidden=guest&&done
  $('again').hidden=$('finish').hidden=!guest||!done||!!surveying
  $('adjustPhotos').hidden=!done||!!surveying||(guest&&$('guestEdits').value==='off')
- $('adjustPhotos').disabled=busy
+ $('offerSend').disabled=busy||!shareCapable
+ $('guestSendOpen').hidden=!guest||!!rehearsal||!done||!!surveying||busy||!shareCapable||!$('offerSend').checked
+ $('decorate').hidden=!done||!!surveying||guest&&$('offerInk').value!=='on'
+ $('outputOpen').disabled=busy;$('decorate').disabled=$('offerInk').disabled=$('adjustPhotos').disabled=busy
  $('redoPose').hidden=!guest||!done||!!surveying||shots.length<2||!stream
  $('redoPose').disabled=busy
  $('again').disabled=$('finish').disabled=busy
@@ -4424,7 +4539,7 @@ function endTuning(){
  for(const key of ['tuneBefore','tuneAfter'])$(key).width=$(key).height=1
  $('tuneMessage').textContent=$('tuneClock').textContent=''
 }
-function resetTuning(){endTuning();appliedTones=[]}
+function resetTuning(){inkClose();marks=[];endTuning();appliedTones=[]}
 function scheduleTone(){
  if(toneFrame)return
  toneFrame=requestAnimationFrame(()=>{
@@ -4466,7 +4581,7 @@ on('adjustPhotos',()=>{
  $('tuneClock').textContent=guest?'Review ends in '+$('reviewClock').textContent:''
  compareTone(true);loadTone()
  renderPrint($('tuneBefore'),[],1/3);renderPrint($('tuneAfter'),draftTones,1/3)
- $('tuneDialog').showModal()
+ styleStage('tuning');$('tuneDialog').showModal()
 })
 on('resetTone',()=>{
  draftTones[Number($('tunePose').value)]=baseTone();loadTone();scheduleTone()
@@ -4516,7 +4631,7 @@ on('redoPose',()=>{
   }
   $('redoList').append(btn)
  })
- $('redoDialog').showModal()
+ styleStage('redo');$('redoDialog').showModal()
 })
 on('keepOriginal',closeRedo)
 $('redoDialog').oncancel=e=>{e.preventDefault();closeRedo()}
@@ -4542,6 +4657,8 @@ on('confirmRedo',async()=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('redoDialog').open)closeRedo()})
 function discardGuest(){
+ $('guestSend').close()
+ closeFilm(guestTake)
  clearTimeout(retakeIdle);retakesUsed=0
  if($('liveMonitor').open)hideMonitor()
  resetTuning();closeRedo()
@@ -4566,6 +4683,7 @@ function startReset(duration=null){
   const remaining=Math.ceil((end-Date.now())/1000)
   if(remaining<=0&&!busy){discardGuest();return}
   $('reviewClock').textContent=Math.max(0,remaining)+' s'
+  if($('inkDialog').open)$('inkClock').textContent=remaining+' s'
   if($('tuneDialog').open)$('tuneClock').textContent='Review ends in '+remaining+' s'
   if($('redoDialog').open)$('redoClock').textContent='Review ends in '+remaining+' s'
   resetClock=setTimeout(tick,Math.min(1000,Math.max(50,end-Date.now())))
@@ -4911,7 +5029,7 @@ function sync(){
  updateAnimationSummary()
  $('pick').disabled=done||busy
  $('review').hidden=!shots.length
- for(const id of ['save','jpeg','print','pdf','shareDraft'])$(id).hidden=!done
+ for(const id of ['save','jpeg','print','pdf','outputOpen','shareDraft'])$(id).hidden=!done
  for(const id of ['movieFrame','movieLength','keyMode','keyColor','connect','devices','retake','clear','library','look','caption','delay','prefs','eventName'])$(id).disabled=busy
  $('manage').disabled=$('design').disabled=$('layout').disabled=$('xml').disabled=!!shots.length||busy
  $('connect').textContent=stream?'Disconnect':'Connect camera'
@@ -4945,7 +5063,7 @@ function paintPose(ctx,p,sw,sh,x,y,a,b,crop){
  }
  key.putImageData(pixels,0,0);ctx.drawImage(c,x,y,a,b)
 }
-function renderPrint(canvas,tones,factor=1){
+function renderPrint(canvas,tones,factor=1,items=marks){
  const [w,h,slots,bg,layers=[],order=[]]=layout(),ctx=canvas.getContext('2d')
  canvas.width=Math.round(w*factor);canvas.height=Math.round(h*factor)
  ctx.scale(factor,factor);ctx.fillStyle=bg||'white';ctx.fillRect(0,0,w,h)
@@ -4972,6 +5090,7 @@ function renderPrint(canvas,tones,factor=1){
  }
  ctx.setTransform(factor,0,0,factor,0,0);ctx.filter='none'
  if(caption){ctx.fillStyle='white';ctx.fillRect(0,h-120,w,120);ctx.fillStyle='#143932';ctx.font='bold 56px sans-serif';ctx.textAlign='center';ctx.fillText(caption,w/2,h-41,w-64)}
+ paintMarks(ctx,items)
 }
 function draw(){
  renderPrint($('sheet'),appliedTones)
@@ -5131,7 +5250,7 @@ async function camera(stillWanted=()=>true,signal=null){
  }finally{busy=false;sync()}
 }
 async function capture(sequence=guest,direct=false){
- if(paused()||$('snap').disabled||$('pin').open||$('guestChoices').open)return
+ if(guestTake||paused()||$('snap').disabled||$('pin').open||$('guestChoices').open)return
  if(guest&&!operatorBase&&!shots.length){
   const policy=activePolicy()
   if(policy)return showPicker(policy,direct)
@@ -5216,7 +5335,7 @@ function jpg(canvas=$('sheet')){
 async function pdfPhoto(data,prefix='Cove-'){
  const image=new Image();image.src=data;await image.decode()
  const w=image.naturalWidth,h=image.naturalHeight
- const x=w===1200?288:432,y=720-x
+ const x=w*72/300,y=h*72/300
  const bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0))
  const parts=[],offsets=[0]
  let length=0
@@ -5443,7 +5562,7 @@ on('pauseBooth',()=>{
  pausedReview=reviewRemaining;reviewRemaining=null
  hideMonitor()
  clearTimeout(resetClock);clearTimeout(coverTimer);coverAwake=false;silenceCue()
- $('pauseScreen').showModal()
+ styleStage('pause');$('pauseScreen').showModal()
  document.body.classList.add('paused')
  disconnect()
 })
@@ -6646,7 +6765,7 @@ function exportSurveyCSV(){
  const lines=responses.flatMap(r=>r.answers.map(a=>[r.id,r.date,r.name,a.title,a.kind,a.value].map(cell).join(',')))
  download('Cove-survey.csv',new Blob(['\ufeffPrintID,UTC,Event,Question,Type,Answer\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}))
 }
-const fields=['redoLimit','discardPolicy','eventDate','clientName',...Object.keys(cameraDefaults),...Object.keys(filmDefaults),'guestEdits','choiceTemplates','choicePolicy','sessionDesign','branding','voiceMode','reviewCue','savedCue','startTrigger','survey',...Object.keys(animationDefaults),...timingFields,'welcome','startLabel','theme','reviewTime','movieFrame','movieLength','keyMode','keyColor','eventName','layout','caption','look','delay']
+const fields=['offerInk','offerLoop','offerMovie','redoLimit','discardPolicy','eventDate','clientName',...Object.keys(cameraDefaults),...Object.keys(filmDefaults),'guestEdits','choiceTemplates','choicePolicy','sessionDesign','branding','voiceMode','reviewCue','savedCue','startTrigger','survey',...Object.keys(animationDefaults),...timingFields,'welcome','startLabel','theme','reviewTime','movieFrame','movieLength','keyMode','keyColor','eventName','layout','caption','look','delay']
 // Working copy only. The studio receives serialized XML on Apply.
 let draft,activeSlot=0,past=[],future=[],drag
 const slotInputs=['pose','leftPx','topPx','widthPx','heightPx']
@@ -7149,6 +7268,12 @@ $('setupFile').onchange=async()=>{
 function settings(){return {...Object.fromEntries(fields.map(k=>[k,$(k).value])),custom:$('layout').value==='custom'?custom:null}}
 function valid(p){
  check(p&&typeof p==='object')
+ p.offerInk??='off'
+ check(['off','on'].includes(p.offerInk),'Invalid sticker option')
+ p.offerLoop??='off'
+ check(['off','gif','bounce','both'].includes(p.offerLoop),'Invalid guest motion option')
+ p.offerMovie??='off'
+ check(['off','on'].includes(p.offerMovie),'Invalid guest video option')
  p.redoLimit??='any';p.discardPolicy??='direct'
  check(['any','0','1','2','3'].includes(p.redoLimit)&&['direct','confirm'].includes(p.discardPolicy),'Invalid guest review rules')
  p.eventDate??='';p.clientName??=''
@@ -7197,7 +7322,7 @@ async function savePrint(){
  let row={id:crypto.randomUUID(),session:sessionKey,date:new Date().toISOString(),prefs:settings(),image:jpg()}
  if(appliedTones.length)row.prefs.photoAdjustments=appliedTones.map(t=>({...t}))
  for(const k of [...Object.keys(cameraDefaults),...Object.keys(filmDefaults)])delete row.prefs[k]
- delete row.prefs.redoLimit;delete row.prefs.discardPolicy;delete row.prefs.clientName;delete row.prefs.eventDate
+ delete row.prefs.offerInk;delete row.prefs.offerLoop;delete row.prefs.offerMovie;delete row.prefs.redoLimit;delete row.prefs.discardPolicy;delete row.prefs.clientName;delete row.prefs.eventDate
  delete row.prefs.guestEdits;delete row.prefs.choiceTemplates;delete row.prefs.choicePolicy;delete row.prefs.branding;delete row.prefs.sessionDesign
  busy=true;sync();$('save').disabled=true
  try{
@@ -8027,7 +8152,7 @@ function switchView(g){
 }
 on('library',()=>switchView(true));on('studio',()=>switchView(false))
 on('connect',camera);on('snap',capture);on('clear',wipe)
-on('retake',()=>{shots.pop().close();appliedTones.length=Math.min(appliedTones.length,shots.length);draw()})
+on('retake',()=>{marks=[];shots.pop().close();appliedTones.length=Math.min(appliedTones.length,shots.length);draw()})
 on('pick',()=>$('files').click());on('xml',()=>$('template').click());on('restore',()=>$('archive').click())
 on('jpeg',()=>download('Cove-'+Date.now()+'.jpg',jpg()));on('print',()=>openDesk({name:$('eventName').value,session:sessionKey,data:jpg()}))
 // Never request permission or collect device labels in the readiness report.
@@ -8210,7 +8335,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.46.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.47.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}
@@ -8444,5 +8569,403 @@ function fitGuides(){
 new ResizeObserver(fitGuides).observe($('live'))
 $('live').addEventListener('resize',fitGuides)
 
+// Guest recordings never enter the Studio take buffer or photo backup stream.
+let guestTake=null
+function loopOffered(kind){
+ return guest&&!!stream&&!busy&&!shots.length&&!operatorBase&&$('survey').value==='[]'&&[kind,'both'].includes($('offerLoop').value)
+}
+function motionName(t){return t.kind==='gif'?'Photo GIF':t.kind==='bounce'?'Boomerang':'Video message'}
+const clipKey=id=>'guest-webm/'+id
+const noteKey=id=>'guest-note/'+id
+function canOfferMovie(){
+ return guest&&!!stream&&!busy&&!shots.length&&!operatorBase&&$('offerMovie').value==='on'&&
+  $('survey').value==='[]'&&typeof MediaRecorder!=='undefined'&&
+  ['video/webm;codecs=vp8','video/webm'].some(m=>MediaRecorder.isTypeSupported?.(m))&&
+  ($('movieFrame').value==='raw'||!!$('filmCanvas').captureStream)
+}
+function filmState(t,phase,hint){
+ t.phase=phase
+ const review=phase==='review'
+ $('movieHeading').textContent=(rehearsal?'Practice · ':'')+({ready:motionName(t),countdown:'Get ready',recording:'Recording',checking:'Preparing video',review:'Review your '+(t.kind?'animation':'video'),saving:'Saving video'})[phase]
+ const stage=review?'motionReview':'motion',f=sessionDesign()
+ $('guestMovie').style.setProperty('--tone',flowTone(f,stage))
+ if((review||phase==='ready')&&f[stage+'Heading'])$('movieHeading').textContent=(t.practice?'Practice · ':'')+f[stage+'Heading']
+ $('movieNotice').textContent=hint
+ $('filmStart').hidden=phase!=='ready'
+ $('filmStop').hidden=phase!=='recording'
+ $('filmCancel').hidden=phase==='saving'
+ $('filmCancel').textContent=phase==='ready'?'Back to photos':'Discard'
+ $('filmReplay').hidden=$('filmAccept').hidden=!review
+ $('filmRetry').hidden=!review||t.retries<=0
+ $('filmAccept').textContent=rehearsal?'Finish practice':'Save for host'
+ $('filmReview').hidden=!review||!!t.kind
+ $('loopReview').hidden=!review||!t.kind
+ $('filmReplay').hidden=!review||!!t.kind
+ $('filmLive').hidden=review||phase==='saving'||phase==='checking'||!$('filmCanvas').hidden
+}
+function clearFilmMedia(t){
+ clearInterval(t.clock);clearTimeout(t.watchdog)
+ if(t.compressing)cancelEncoding()
+ $('loopReview').removeAttribute('src')
+ if(t.recorder){
+  t.recorder.onstop=t.recorder.onerror=t.recorder.ondataavailable=null
+  if(t.recorder.state==='recording')t.recorder.stop()
+ }
+ t.recorder=null
+ t.output?.release();t.output=null
+ const v=$('filmReview')
+ v.pause();v.removeAttribute('src');v.load()
+ if(t.url)URL.revokeObjectURL(t.url)
+ t.url='';t.blob=null
+ $('filmCount').textContent=$('movieTime').textContent=''
+}
+function closeFilm(t){
+ if(!t||guestTake!==t)return
+ guestTake=null;clearFilmMedia(t)
+ $('filmLive').srcObject=null;$('guestMovie').close()
+}
+function leaveFilm(t,message){
+ if(guestTake!==t)return
+ closeFilm(t);discardGuest()
+ if(message)say(message)
+}
+function filmTimeout(t){
+ clearInterval(t.clock)
+ const end=Date.now()+Number($('reviewTime').value)*1000
+ function tick(){
+  if(t!==guestTake)return
+  const n=Math.ceil((end-Date.now())/1000)
+  if(n<=0)return leaveFilm(t,'Recording discarded.')
+  $('movieTime').textContent='Closes in '+n+' s'
+ }
+ t.clock=setInterval(tick,250);tick()
+}
+function filmReady(t){
+ clearFilmMedia(t)
+ $('filmStart').textContent=t.kind?'Start '+motionName(t):'Record silent video'
+ filmState(t,'ready',(t.kind?(t.kind==='gif'?'Hold four poses for your GIF. ':'Move for one second for a looping GIF. '):'Record up to '+$('movieLength').value+' seconds without sound. ')+(rehearsal?'Practice clips are discarded.':'Only “Save for host” keeps a copy on this device.'))
+ filmTimeout(t)
+}
+on('chooseMovie',()=>openFilm(''))
+on('chooseGif',()=>openFilm('gif'))
+on('chooseBounce',()=>openFilm('bounce'))
+function openFilm(kind){
+ if(!(kind?loopOffered(kind):canOfferMovie())||document.querySelector('dialog[open]'))return
+ clearTimeout(coverTimer);silenceCue()
+ guestTake={kind,source:stream,retries:retakesLeft(),name:$('eventName').value.trim(),practice:!!rehearsal}
+ $('filmLive').srcObject=stream
+ $('filmLive').style.transform=$('mirrorLive').checked?'scaleX(-1)':'none'
+ filmReady(guestTake);$('guestMovie').showModal()
+}
+function abandonFilm(){
+ const t=guestTake
+ if(t&&t.phase!=='saving')leaveFilm(t,'Nothing saved.')
+}
+$('guestMovie').oncancel=e=>{e.preventDefault();abandonFilm()}
+$('movieStage').oncontextmenu=e=>e.preventDefault()
+on('filmCancel',abandonFilm)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)abandonFilm()})
+window.addEventListener('pagehide',abandonFilm)
+on('filmStop',()=>{
+ const r=guestTake?.recorder
+ if(r?.state==='recording')r.stop()
+})
+on('filmStart',async()=>{
+ const t=guestTake
+ if(!t||t.phase!=='ready')return
+ const active=()=>guestTake===t&&guest&&stream===t.source&&stream?.active&&!document.hidden
+ const fail=()=>{if(t===guestTake)leaveFilm(t,'Video unavailable. Please ask the operator for help.')}
+ clearInterval(t.clock);$('movieTime').textContent=''
+ filmState(t,'countdown','Look at the camera')
+ const limit=Number($('movieLength').value)
+ try{
+  for(let n=Number($('delay').value);n>0;n--){
+   $('filmCount').textContent=n
+   await new Promise(resolve=>setTimeout(resolve,1000))
+   if(!active())return fail()
+  }
+  $('filmCount').textContent=''
+  if(t.kind){
+   const frames=[],bounce=t.kind==='bounce',n=bounce?8:4
+   const [w,h]=animationSize(),camera=$('live')
+   filmState(t,'recording',bounce?'Keep moving!':'Change your pose')
+   $('filmStop').hidden=true
+   for(let i=0;i<n;i++){
+    if(!active()||camera.readyState<2)return fail()
+    $('movieTime').textContent=(i+1)+' of '+n
+    const c=document.createElement('canvas');c.width=w;c.height=h
+    const scale=Math.max(w/camera.videoWidth,h/camera.videoHeight),a=camera.videoWidth*scale,b=camera.videoHeight*scale
+    c.getContext('2d').drawImage(camera,(w-a)/2,(h-b)/2,a,b)
+    frames.push(c)
+    await new Promise(resolve=>setTimeout(resolve,bounce?125:900))
+   }
+   if(!active())return fail()
+   filmState(t,'checking','Preparing your animation…')
+   t.compressing=true
+   const blob=await animation(bounce?bounceFrames(frames):ordered(frames),Number($(bounce?'burstDelay':'gifDelay').value)/10)
+   t.compressing=false
+   if(!active())return fail()
+   if(!blob)return leaveFilm(t)
+   t.blob=blob;t.url=URL.createObjectURL(blob)
+   $('loopReview').src=t.url
+   await $('loopReview').decode()
+   if(!active())return fail()
+   filmState(t,'review',t.practice?'Practice only. Nothing will be saved.':'Save this animation for the event host, or discard it.')
+   filmTimeout(t)
+   return
+  }
+  // A detached output prevents a late frame callback touching the next guest.
+  const canvas=document.createElement('canvas')
+  canvas.hidden=true;canvas.id='filmCanvas'
+  const output=await videoSource(fail,canvas)
+  if(!active()){output.release();return fail()}
+  $('filmCanvas').replaceWith(canvas)
+  t.output=output
+  const mimeType=['video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))
+  const r=t.recorder=new MediaRecorder(new MediaStream(output.media.getVideoTracks()),{mimeType,videoBitsPerSecond:4000000})
+  const parts=[]
+  r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+  r.onerror=fail
+  r.onstop=async()=>{
+   if(!active())return fail()
+   clearInterval(t.clock);output.release();t.output=null
+   $('movieTime').textContent=''
+   filmState(t,'checking','Checking your video…')
+   try{
+    const blob=new Blob(parts,{type:'video/webm'})
+    if(!blob.size||blob.size>64000000)return fail()
+    await checkTake(blob)
+    if(!active())return fail()
+    clearTimeout(t.watchdog)
+    t.blob=blob;t.url=URL.createObjectURL(blob)
+    $('filmReview').src=t.url
+    filmState(t,'review',t.practice?'Practice only. Nothing will be saved.':'Save a copy on this device for the event host, or discard it.')
+    filmTimeout(t)
+    $('filmReview').play().catch(()=>{})
+   }catch{fail()}
+  }
+  r.start(1000)
+  filmState(t,'recording','Silent video · Stop when you are done')
+  const start=performance.now()
+  t.clock=setInterval(()=>{
+   const left=limit-(performance.now()-start)/1000
+   $('movieTime').textContent=Math.max(0,Math.ceil(left))+' s remaining'
+   if(left<=0&&r.state==='recording')r.stop()
+  },150)
+  t.watchdog=setTimeout(fail,(limit+9)*1000)
+ }catch{fail()}
+})
+on('filmReplay',()=>{
+ if(guestTake?.phase!=='review')return
+ $('filmReview').currentTime=0;return $('filmReview').play()
+})
+on('filmRetry',()=>{
+ const t=guestTake
+ if(t?.phase==='review'&&t.retries>0){t.retries--;filmReady(t)}
+})
+on('filmAccept',async()=>{
+ const t=guestTake
+ if(t?.phase!=='review'||!t.blob||!guest)return
+ if(t.practice){rehearsal.finished++;practiceStatus();return leaveFilm(t,'Practice complete. Nothing saved.')}
+ clearInterval(t.clock);$('movieTime').textContent=''
+ filmState(t,'saving','Please wait…')
+ const id=crypto.randomUUID()
+ try{
+  await tx('options','readwrite',s=>{
+   s.add(t.blob,clipKey(id))
+   s.add({id,kind:t.kind,name:t.name,date:new Date().toISOString(),size:t.blob.size},noteKey(id))
+  })
+  leaveFilm(t,(t.kind?'Animation':'Video')+' saved for the host. Thank you!')
+ }catch{
+  if(guestTake!==t)return
+  if(document.hidden)return leaveFilm(t)
+  filmState(t,'review','Could not save. Ask the host for help or discard this video.')
+  filmTimeout(t)
+ }
+})
+let savedURL='',clipRead=0
+function releaseSaved(){
+ clipRead++
+ $('savedLoop').hidden=true;$('savedLoop').removeAttribute('src')
+ const v=$('savedMovie')
+ v.pause();v.removeAttribute('src');v.load();v.hidden=true
+ if(savedURL)URL.revokeObjectURL(savedURL)
+ savedURL=''
+}
+async function listMovies(){
+ releaseSaved()
+ const token=clipRead
+ const list=$('clipsList')
+ list.replaceChildren()
+ for(const id of ['clipsView','clipsExport','clipsRemove'])$(id).disabled=true
+ const rows=await tx('options','readonly',s=>s.getAll(IDBKeyRange.bound(noteKey(''),noteKey('\uffff'))))
+ if(guest||token!==clipRead||!$('clipLibrary').open)return
+ for(const r of rows.sort((a,b)=>b.date.localeCompare(a.date)))list.add(new Option(r.name+' · '+motionName(r)+' · '+new Date(r.date).toLocaleString()+' · '+(r.size/1000000).toFixed(1)+' MB',r.id))
+ $('clipsStatus').textContent=rows.length?quantity(rows.length,'saved clip'):'No guest clips saved.'
+ for(const id of ['clipsView','clipsExport','clipsRemove'])$(id).disabled=!rows.length
+}
+on('openClips',()=>{
+ if(guest||busy)return
+ $('clipLibrary').showModal();return listMovies()
+})
+$('clipsList').onchange=releaseSaved
+$('clipLibrary').onclose=releaseSaved
+on('clipsClose',()=>$('clipLibrary').close())
+for(const action of ['clipsView','clipsExport','clipsRemove'])on(action,async()=>{
+ const id=$('clipsList').value
+ if(guest||!id||!$('clipLibrary').open)return
+ if(action==='clipsRemove'){
+  if(!confirm('Permanently delete this clip from this device?'))return
+  await tx('options','readwrite',s=>{s.delete(clipKey(id));s.delete(noteKey(id))})
+  return listMovies()
+ }
+ releaseSaved()
+ const token=clipRead,blob=await tx('options','readonly',s=>s.get(clipKey(id)))
+ if(token!==clipRead||guest||!$('clipLibrary').open)return
+ if(!(blob instanceof Blob))return listMovies()
+ const gif=blob.type==='image/gif'
+ if(action==='clipsExport')return download('Cove-motion-'+id+(gif?'.gif':'.webm'),blob)
+ if(gif){savedURL=URL.createObjectURL(blob);$('savedLoop').src=savedURL;$('savedLoop').hidden=false;return}
+ savedURL=URL.createObjectURL(blob);$('savedMovie').src=savedURL;$('savedMovie').hidden=false
+})
+
+// Artwork coordinates use full print pixels. The camera frames remain immutable.
+let marks=[],inkDraft=[],inkFuture=[],inkPointer=null
+function paintMarks(ctx,items){
+ for(const item of items){
+  const [x,y]=item.points[0]
+  ctx.save()
+  ctx.fillStyle=ctx.strokeStyle=item.color;ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=item.size
+  ctx.beginPath()
+  if(item.tool==='line'){
+   if(item.points.length===1){ctx.arc(x,y,item.size/2,0,Math.PI*2);ctx.fill()}
+   else{ctx.moveTo(x,y);for(const point of item.points)ctx.lineTo(...point);ctx.stroke()}
+  }else{
+   ctx.translate(x,y);ctx.scale(item.size*6,item.size*6)
+   if(item.tool==='heart'){
+    ctx.moveTo(0,.94);ctx.bezierCurveTo(-2,-.53,-.53,-1.44,0,-.48);ctx.bezierCurveTo(.53,-1.44,2,-.53,0,.94)
+   }else if(item.tool==='flower'){
+    for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.moveTo(.36,-.55);ctx.arc(0,-.55,.36,0,2*Math.PI)}
+    ctx.moveTo(.35,0);ctx.arc(0,0,.35,0,2*Math.PI)
+   }else{
+    const n=item.tool==='star'?5:4
+    for(let i=0;i<2*n;i++){
+     const r=i%2?(n===5 ? .45 : .25):1
+     ctx.lineTo(Math.sin(i*Math.PI/n)*r,-Math.cos(i*Math.PI/n)*r)
+    }
+    ctx.closePath()
+   }
+   ctx.fill()
+  }
+  ctx.restore()
+ }
+}
+function inkRefresh(){
+ const c=$('inkCanvas')
+ renderPrint(c,appliedTones,1,inkDraft)
+ $('inkUndo').disabled=!inkDraft.length;$('inkRedo').disabled=!inkFuture.length
+}
+function inkClose(){
+ inkPointer=null;inkDraft=[];inkFuture=[]
+ $('inkDialog').close()
+ $('inkCanvas').width=$('inkCanvas').height=1
+}
+on('decorate',()=>{
+ if(busy||shots.length!==poses()||pendingSurvey&&!pendingSurvey.complete||guest&&$('offerInk').value!=='on')return
+ inkDraft=marks.slice();inkFuture=[];inkPointer=null
+ $('inkClock').textContent=guest?$('reviewClock').textContent:''
+ inkRefresh();styleStage('ink');$('inkDialog').showModal()
+})
+const inkBoard=$('inkCanvas')
+function pointAt(e){
+ const box=inkBoard.getBoundingClientRect()
+ return [(e.clientX-box.left)*inkBoard.width/box.width,(e.clientY-box.top)*inkBoard.height/box.height]
+}
+inkBoard.onpointerdown=e=>{
+ if(inkPointer!==null||!e.isPrimary||e.button!==0||inkDraft.length>=200)return
+ inkPointer=e.pointerId;inkBoard.setPointerCapture(e.pointerId)
+ inkFuture=[]
+ const item={points:[pointAt(e)],tool:$('inkTool').value,color:$('inkColor').value,size:Number($('inkSize').value)}
+ inkDraft.push(item);paintMarks(inkBoard.getContext('2d'),[item])
+ $('inkUndo').disabled=false;$('inkRedo').disabled=true
+}
+inkBoard.onpointermove=e=>{
+ const item=inkDraft.at(-1)
+ if(inkPointer!==e.pointerId||item?.tool!=='line'||item.points.length>=3000)return
+ item.points.push(pointAt(e))
+ paintMarks(inkBoard.getContext('2d'),[{...item,points:item.points.slice(-2)}])
+}
+inkBoard.onpointerup=inkBoard.onpointercancel=inkBoard.onlostpointercapture=e=>{if(e.pointerId===inkPointer)inkPointer=null}
+on('inkUndo',()=>{if(inkDraft.length){inkPointer=null;inkFuture.push(inkDraft.pop());inkRefresh()}})
+on('inkRedo',()=>{if(inkFuture.length){inkPointer=null;inkDraft.push(inkFuture.pop());inkRefresh()}})
+on('inkClear',()=>{inkPointer=null;inkDraft=[];inkFuture=[];inkRefresh()})
+on('inkCancel',inkClose)
+$('inkDialog').oncancel=e=>{e.preventDefault();inkClose()}
+on('inkApply',()=>{
+ if(!$('inkDialog').open)return
+ marks=inkDraft.slice();inkClose();draw()
+ if(guest)startReset()
+})
+function outputPreview(){
+ const custom=$('outputSize').value==='custom',target=$('outputSheet')
+ $('inWidth').hidden=$('inHeight').hidden=!custom
+ let [a,b]=custom?[$('customW').valueAsNumber,$('customH').valueAsNumber]:$('outputSize').value.split(',').map(Number)
+ if($('outputRotate').value==='swap')[a,b]=[b,a]
+ target.width=target.height=1
+ $('outputPDF').disabled=$('outputJPEG').disabled=true
+ if(![a,b].every(v=>v>=1&&v<=12)||custom&&(!$('customW').validity.valid||!$('customH').validity.valid)){
+  $('outputNote').textContent='Choose sides from 1 to 12 inches with up to two decimal places.';return
+ }
+ const w=Math.round(a*300),h=Math.round(b*300)
+ const source=$('sheet'),strip=$('layout').value==='strips'&&a===2&&b===6
+ const sw=source.width/(strip?2:1),sh=source.height
+ const factor=($('outputFit').value==='fill'?Math.max:Math.min)(w/sw,h/sh)
+ const temp=document.createElement('canvas')
+ // Bound the intermediate bitmap for extreme custom aspect ratios.
+ const scale=Math.min(3,factor)
+ renderPrint(temp,appliedTones,scale)
+ target.width=w;target.height=h
+ const ctx=target.getContext('2d')
+ ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.imageSmoothingQuality='high'
+ ctx.drawImage(temp,0,0,temp.width/(strip?2:1),temp.height,(w-sw*factor)/2,(h-sh*factor)/2,sw*factor,sh*factor)
+ temp.width=temp.height=1
+ $('outputNote').textContent=a+' × '+b+' in · '+w+' × '+h+' px · 300 dpi. '+(strip?'First strip only. ':'')+'Print PDF at actual size. Check edges before printing.'
+ $('outputPDF').disabled=$('outputJPEG').disabled=false
+}
+on('outputOpen',()=>{
+ if(guest||busy||shots.length!==poses())return
+ outputPreview();$('outputDialog').showModal()
+})
+for(const id of ['outputSize','outputRotate','outputFit','customW','customH'])$(id).oninput=outputPreview
+on('outputClose',()=>$('outputDialog').close())
+$('outputDialog').onclose=()=>{$('outputSheet').width=$('outputSheet').height=1}
+on('outputPDF',()=>pdfPhoto(jpg($('outputSheet')),'Cove-paper-'))
+on('outputJPEG',()=>download('Cove-paper-'+Date.now()+'.jpg',jpg($('outputSheet'))))
+
+// The OS picker is outside the PIN boundary. Never enable this from imported settings.
+function supportsGuestSend(){
+ try{return !!(window.isSecureContext&&navigator.share&&navigator.canShare?.({files:[new File([''],'Photo.jpg',{type:'image/jpeg'})]}))}
+ catch{return false}
+}
+const shareCapable=supportsGuestSend()
+if(!shareCapable)$('sendSupport').textContent='File sharing is unavailable in this browser. Guest sharing is disabled.'
+on('guestSendOpen',()=>{
+ if(!guest||rehearsal||busy||$('guestSendOpen').hidden||!$('offerSend').checked)return
+ styleStage('sharing');$('guestSend').showModal()
+})
+on('sendBack',()=>$('guestSend').close())
+on('sendNow',async()=>{
+ if(!$('guestSend').open||!guest||rehearsal||busy||!$('offerSend').checked||shots.length!==poses())return
+ const round=sessionKey
+ $('guestSend').close()
+ const bytes=Uint8Array.from(atob(jpg().split(',')[1]),c=>c.charCodeAt(0))
+ const files=[new File([bytes],'Photo.jpg',{type:'image/jpeg'})]
+ let status='Share menu closed. Delivery is unverified.'
+ try{
+  if(!navigator.canShare({files}))throw Error()
+  await navigator.share({files})
+ }catch(e){status=e.name==='AbortError'?'Sharing canceled.':'Sharing unavailable. Ask the host for help.'}
+ if(guest&&sessionKey===round)say(status)
+})
 startBooth()
 </script></html>
