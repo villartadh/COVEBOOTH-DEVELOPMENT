@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
   ok('restore added '+str(i),p.locator('#cards article').count()==1)
  load();click('library');msg('1 saved');ok('restart recovery',p.locator('#cards article').count()==1)
  click('studio');p.select_option('#layout','wide');click('connect');msg('Camera ready');click('snap');msg('Review')
- ok('simulated camera landscape',p.evaluate('shots.length===1&&document.querySelector("canvas").width===1800'))
+ ok('simulated camera landscape',p.evaluate('shots.length===1&&document.querySelector("#sheet").width===1800'))
  p.evaluate('window.printRequested=false;window.print=()=>window.printRequested=true');click('print');click('submitPrint');wait('window.printRequested')
  p.emulate_media(media='print');p.evaluate('document.body.offsetHeight')
  doc=fitz.open(stream=p.pdf(prefer_css_page_size=True,print_background=True),filetype='pdf')
