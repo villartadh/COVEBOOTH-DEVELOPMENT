@@ -320,22 +320,211 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 #tuneClock{color:#75401f;font-weight:650}
 @media(max-width:760px){#tuneGrid{grid-template-columns:minmax(0,1fr);gap:10px}#tuneViews canvas{max-height:28vh}#tuneViews{padding:8px}#tuneGrid label{margin-bottom:5px}#tuneDialog .panelHead{flex-wrap:wrap}}
 </style>
+<style>@media screen {
+:root{--paper:#f7f8fa;--surface:#fff;--ink:#17181c;--muted:#526077;--line:#e5e7eb;--accent:#6366f1;--rail:212px;--soft:#eef0ff}
+body{font:16px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+body:not(.guest){background:var(--paper);color:var(--ink);padding-left:var(--rail)}
+body:not(.guest)[data-skin=dark]{--paper:#121217;--surface:#1e1e27;--line:#393947;--ink:#fafafe;--muted:#bdc1d4;--soft:#31314e;color-scheme:dark}
+button,input,select,textarea,summary{min-height:46px;border-radius:12px}
+button{font-size:14px;padding:10px 14px;transition:border-color .18s,transform .16s}
+button:active:not(:disabled){transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none;vertical-align:middle;margin-right:8px}
+body:not(.guest) :is(header,aside,article,dialog,#dashboard,#reportBody section){color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+body:not(.guest) :is(button,input,select,textarea){color:var(--ink);background:var(--surface);border-color:var(--line)}
+body:not(.guest) :is(button:hover,summary:hover){background:var(--soft)}
+body:not(.guest) :is(button.primary,button[aria-pressed=true]){background:var(--action);color:white;border-color:transparent}
+body:not(.guest) button.primary:hover{filter:brightness(.92)}
+body:not(.guest) :is(small,summary){color:var(--muted)}
+body:not(.guest) input[type=checkbox]{width:20px;min-height:20px;height:20px;vertical-align:middle;accent-color:var(--action)}
+body:not(.guest) input[type=color]{height:50px}
+dialog{border-radius:18px;padding:24px;box-shadow:0 24px 80px #0b102638;max-width:94vw;max-height:94dvh}
+dialog::backdrop{background:#1114248a}
+summary{display:flex;align-items:center;font-weight:600;cursor:pointer;gap:8px}
+summary:before{content:'›';font-size:22px}
+details[open]>summary:before{transform:rotate(90deg)}
+#rail{position:fixed;inset:0 auto 0 0;width:var(--rail);display:flex;flex-flow:column nowrap;align-items:stretch;gap:4px;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;z-index:5}
+#rail button{display:flex;align-items:center;text-align:left;border:0;padding:12px;color:var(--muted);flex:none}
+#rail svg{margin-right:12px}
+#rail button[aria-pressed=true]{color:var(--action);background:var(--soft)}
+body[data-skin=dark] #rail button[aria-pressed=true]{color:#d4d4ff}
+#studioIdentity{display:flex;align-items:center;padding:0 12px 24px;letter-spacing:-1.2px}
+#navSettings{margin-top:auto}
+body:not(.guest) header{padding:12px 24px;gap:8px;border-width:0 0 1px}
+#operatorBar{flex:1;min-width:0;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#operatorBar button:not(.primary),header #full{border:none;font-size:13px;color:var(--muted);padding:8px 10px}
+#operatorBar #activeName{margin-right:auto;max-width:min(210px,100%);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);font-size:15px}
+#activeName:after{content:' ⌄'}
+#deviceLink:before,#printerLink:before,#storageLink:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:8px}
+#deviceLink:before{background:#f59e0b}
+#deviceLink.connected:before{background:#16a34a}
+#operatorBar #launch{width:auto;margin:0;padding:12px 20px;font-size:15px;margin-left:8px}
+body:not(.guest) main{max-width:1720px;padding:24px 32px}
+.homeHeading,#activity,#recent{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.homeHeading{justify-content:space-between}
+.homeHeading h1{margin:0;font-size:30px;letter-spacing:-1px}
+#activity{padding:16px 24px;border:1px solid var(--line);background:var(--surface);border-radius:16px}
+#activity div{flex:1 1 115px;font-size:14px;color:var(--muted)}
+#activity b{font-size:26px;color:var(--ink);display:block;font-variant-numeric:tabular-nums}
+#recent{font-size:14px;color:var(--muted)}
+#recent button{overflow-wrap:anywhere}
+#msg{font-size:14px;color:var(--muted);font-weight:500}
+body:not(.guest) #work{grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:24px}
+body:not(.guest) #work>div:first-child{position:sticky;top:16px;align-self:start;min-width:0}
+body:not(.guest) #work:has(#clipBox:not([hidden]))>div:first-child{position:static}
+body:not(.guest) #stage{height:clamp(280px,49vh,810px);background:#18181b}
+#intro{color:white;width:100%;max-width:95%;overflow-wrap:anywhere}
+#intro svg{position:absolute;inset:0;height:100%;width:100%;margin:0}
+#intro div{position:relative;text-align:left;padding:6%;text-shadow:0 2px 9px #17182b88}
+#intro #introTag{color:#e6e5ff;letter-spacing:.18em;font:650 12px system-ui}
+#intro h1{font:650 clamp(26px,3vw,58px)/1.1 system-ui;letter-spacing:-.04em;max-width:19ch}
+#intro p{font-size:16px;color:white;text-shadow:0 1px 5px #17181c}
+#work aside{padding:20px;min-width:0}
+#work aside .panelHead,#work aside .row{margin-bottom:12px}
+#work aside button{flex:auto;margin-bottom:4px}
+#work aside details{border-top:1px solid var(--line);margin:8px 0;padding-top:4px}
+#work aside label{margin-top:8px}
+#work footer{gap:8px}
+#guides{pointer-events:none;position:absolute;inset:6% 8%;background:linear-gradient(90deg,transparent calc(50% - .5px),#ffffff88 50%,transparent calc(50% + 1px)) center/33.333% 100%,linear-gradient(transparent calc(50% - .5px),#ffffff88 50%,transparent calc(50% + 1px)) center/100% 33.333%}
+#newGuide,#studioHelp{width:min(94vw,550px)}
+#guidePages{padding:16px 0;overflow-wrap:anywhere}
+#newGuide>.row{justify-content:flex-end}
+#guideProblem{color:#bc2434}
+#guidePoster{padding:40px;color:white;border-radius:16px;text-align:center;font-size:24px}
+#layoutMini{height:200px;margin:auto;max-width:100%;position:relative}
+#layoutMini span{display:grid;place-items:center;border:2px solid white;background:#dbdafc;color:#353468}
+#cards article img{height:var(--thumb,220px)}
+#cards.listView{grid-template-columns:minmax(0,1fr)}
+#cards.listView img{float:left;width:min(35%,var(--thumb,220px));margin-right:20px}
+#cards button{margin:2px}
+body:has(#work[hidden]) :is(#homePanel,#launch),.guest :is(#rail,#operatorBar,#homePanel){display:none!important}
+body.guest{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.guest header{flex:none;padding:6px 3%;gap:4px;justify-content:space-between}
+.guest header nav{margin-left:auto;gap:4px}
+.guest header button{border:0;background:white;color:#334155;padding:8px 12px}
+.guest main,.guest #work,.guest #work>div:first-child{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:none;margin:0;gap:0}
+.guest main{padding:8px 2%}
+.guest #stage,.guest #stage:has(#welcomeCover:not([hidden])){flex:1;min-height:0;height:auto;background:#18181b;padding:0}
+.guest #stage :is(video,canvas){width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.guest #guestBanner{margin:0 0 8px}
+.guest #greeting{font:700 clamp(20px,3vmin,38px)/1.2 system-ui;margin:0 auto 6px}
+.guest footer{margin:10px 0 2px}
+.guest footer button{font-size:clamp(16px,2vmin,22px);padding:14px 20px;border-radius:16px}
+.guest #snap{min-width:min(310px,95%);font-size:clamp(20px,3vmin,32px)}
+.guest #count:not(:empty),.guest #sheet:not([hidden]){animation:reveal .22s ease-out}
+@keyframes reveal{from{opacity:.45;scale:.97}}
+@media(max-width:1260px){:root{--rail:190px}#rail{padding:12px 6px}#rail button{padding:10px 6px}body:not(.guest) main{padding:16px}body:not(.guest) header{padding:8px}#operatorBar #activeName{max-width:154px}}
+@media(max-width:1100px){body:not(.guest){padding:0}#rail{position:static;width:100%;flex-flow:row nowrap;align-items:center;padding:6px 12px}#studioIdentity{padding:0 12px 0 0}#rail button{white-space:nowrap}#navSettings{margin:0}#rail svg{margin-right:6px}}
+@media(max-width:840px){body:not(.guest) #work{grid-template-columns:minmax(0,1fr)}body:not(.guest) #work>div:first-child{position:static}#operatorBar{flex-basis:100%}#operatorBar #launch{margin-left:auto}#intro div{padding:8px}.guest header button,.guest footer button{font-size:14px;padding:10px}.guest #guestIdentity{font-size:18px}.guest footer{gap:5px}}
+@media(max-height:600px){.guest footer button,.guest header button{padding:6px 10px;font-size:14px}.guest #greeting{font-size:18px}.guest header{padding:2px 8px}.guest #guestBanner{margin-bottom:4px}.guest footer{margin-top:4px}.guest #practiceBar{padding:3px}.guest #snap{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+}
+@media screen{
+#operatorBar #activeName{max-width:165px}
+body:not(.guest) #full{font-size:0;width:46px}
+body:not(.guest) #full svg{margin:0}
+body:not(.guest)[data-skin=dark] dialog{--ink:#17181c;--muted:#526077;--surface:#fff;--line:#e5e7eb;--soft:#eef0ff;color-scheme:light}
+body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
+#intro div{max-width:71%}
+#intro h1{font-size:clamp(22px,2.8vw,52px)}
+#intro #introTag{letter-spacing:.15em}
+@media(max-width:840px){#intro div{max-width:94%}#operatorBar #launch{margin:0}}
+}
+@media screen{
+:is(#guidePoster,#brandPreview,#welcomeCover):is([data-background=white],[data-background=pastel]),:is(#brandPreview,#welcomeCover):is([data-background=white],[data-background=pastel]) small{color:#252039}
+:is(#brandPreview,#welcomeCover):is([data-background=white],[data-background=pastel]) span{background:var(--tone);color:white}
+#intro h1{overflow-wrap:anywhere}
+#intro div{max-height:92%;overflow:auto}
+#guides{inset:auto;pointer-events:none;background:linear-gradient(90deg,transparent 33.15%,#fff9 33.3%,transparent 33.45% 66.45%,#fff9 66.6%,transparent 66.75%),linear-gradient(transparent 33.15%,#fff9 33.3%,transparent 33.45% 66.45%,#fff9 66.6%,transparent 66.75%)}
+}
+@media screen{
+.guest #msg{display:block;padding:0 0 5px;font-size:clamp(12px,1.7vmin,18px)}
+.guest header :is(#leave,#monitorButton){font-size:0;width:46px;padding:6px}
+.guest header :is(#leave,#monitorButton) svg{margin:0}
+#desk:has(#safeMargin:checked) #board::after,#brandPreview.lines::after{content:"";position:absolute;pointer-events:none;z-index:4}
+#desk:has(#safeMargin:checked) #board::after{inset:var(--safeY) var(--safeX);outline:1px dashed white;box-shadow:0 0 0 1px #333}
+#brandPreview.lines::after{inset:0;background-image:linear-gradient(#ffffff66 1px,transparent 1px),linear-gradient(90deg,#ffffff66 1px,transparent 1px);background-size:10% 10%}
+#brandPreview[data-shape=tall],#brandPreview[data-shape=wide]{min-height:0;height:auto;aspect-ratio:9/16;width:min(100%,35vh);margin:8px auto;overflow:auto}
+#brandPreview[data-shape=wide]{aspect-ratio:16/9;width:100%}
+@media(min-width:1130px){
+#brandDialog:has(#layoutTools:not([hidden])){width:96vw;max-width:1540px}
+#brandGrid:has(#layoutTools:not([hidden])){grid-template-columns:minmax(250px,22%) minmax(0,1fr) minmax(300px,29%);align-items:start}
+#brandGrid:has(#layoutTools:not([hidden]))>div:first-child{display:contents}
+#layoutTools{grid-column:1;grid-row:1;overflow:auto;max-height:calc(92dvh - 112px);padding:0 12px 8px 2px}
+#brandPreview{grid-column:2;align-self:center}
+}
+}
+@media screen{
+#archiveTask{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:12px 0}
+#archiveStage{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}
+#archiveProgress{grid-column:2;grid-row:2;width:100%;max-width:420px}
+#cancelArchive{grid-column:1;grid-row:1/3;align-self:start}
+}
+</style>
 <div id="practiceBar" role="status" hidden></div>
-<header><strong id="guestIdentity" hidden><img id="headerLogo" alt="" hidden><span id="brandText"></span></strong><strong id="studioIdentity"><span>◉</span> Cove Booth</strong><nav><button id="studio" aria-pressed="true">Studio</button><button id="library">Gallery</button><button id="openQR">QR link</button><button id="deskButton">Print log</button><button id="checkButton">Setup check</button><button id="monitorButton" hidden>Event totals</button><button id="leave">Operator</button><button id="full">Full screen</button></nav></header>
-<main><div role="status" id="msg">Opening local collection…</div>
+<nav id="rail" aria-label="Operator workspace">
+<strong id="studioIdentity"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6366f1"/><g fill="none" stroke="white" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M9 21Q20 13 31 21M9 21Q20 29 31 21"/></g></svg>Cove</strong>
+<button id="studio" aria-pressed="true">Home</button>
+<button id="navEvents">Events</button>
+<button id="navDesign">Templates</button>
+<button id="navGuest">Guest Experience</button>
+<button id="navCamera">Camera</button>
+<button id="deskButton">Printing</button>
+<button id="library">Gallery</button>
+<button id="openQR">Sharing</button>
+<button id="navReport">Reports</button>
+<button id="navSettings">Settings</button>
+</nav>
+<header><strong id="guestIdentity" hidden><img id="headerLogo" alt="" hidden><span id="brandText"></span></strong>
+<div id="operatorBar">
+<button id="activeName">Choose event</button>
+<button id="deviceLink">Camera off</button><button id="printerLink">Printer unchecked</button><button id="storageLink">Storage unknown</button>
+<button id="helpStudio">Help</button><button class="primary" id="launch">Launch Booth</button>
+</div>
+<nav aria-label="Display"><button id="monitorButton" hidden aria-label="Event totals" title="Event totals">Event totals</button><button id="leave" title="Operator" aria-label="Operator">Operator</button><button id="full" title="Full screen" aria-label="Full screen">Full screen</button></nav></header>
+
+<main><section id="homePanel" aria-label="Event overview">
+<div class="homeHeading"><h1>Event studio</h1><div class="row"><button id="continueEvent">Continue event</button><button id="createBooth">New event</button></div></div>
+<div id="activity"><div><b id="nSessions">—</b>Sessions</div><div><b id="nPhotos">—</b>Saved photos</div><div><b id="nPrints">—</b>Confirmed prints</div><div><b id="nShares">—</b>Received shares</div><button id="refreshStats">Refresh</button></div>
+<div id="recent" hidden></div>
+</section>
+<dialog id="studioHelp" aria-labelledby="helpHeading">
+<div class="panelHead"><h2 id="helpHeading">Studio settings</h2><button id="closeHelp">Close</button></div>
+<label>Appearance<select id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="custom">Custom accent</option></select></label>
+<label id="accentRow" hidden>Brand color · adjusted for readability<input type="color" id="operatorColor" value="#6366f1"></label>
+<h3>First event</h3><p>Choose New event for guided setup. For a quick test, connect your camera and choose Rehearse. Practice photos and answers are discarded.</p>
+<p>Use Launch Booth to check the camera, storage and output. Confirm a paper test before printing. The browser cannot monitor your printer or physical disk.</p>
+<p>Save settings sets startup preferences. Use Events to store separate setups. Exit guest mode with your PIN before closing the browser.</p>
+<button id="startGuide" class="primary">New event</button></dialog>
+<dialog id="newGuide" aria-labelledby="guideHeading">
+<div class="panelHead"><small id="guideStep"></small><button id="cancelGuide">Cancel</button></div>
+<h2 id="guideHeading"></h2>
+<div id="guidePages">
+<section><label>Event name<input maxlength="50" id="guideName" required></label><label>Event date<input type="date" id="guideDate"></label><label>Client · optional<input maxlength="80" id="guideClient"></label><small>Client details are included in setup exports. Use a new name for each event.</small></section>
+<section><label>Countdown in seconds<select id="guideDelay"></select></label><label>Guest photo adjustments<select id="guideEdit"></select></label><p>Guests take photos and review the finished layout. Configure additional choices in Guest Experience.</p></section>
+<section><label>Print layout<select id="guideLayout"></select></label><div id="layoutMini"></div><small id="guideSize"></small></section>
+<section><label>Starter theme<select id="guideTheme"></select></label><label>Welcome message<input maxlength="64" id="guideWelcome" placeholder="Use event name"></label><div id="guidePoster"></div></section>
+<section><label>Camera<select id="guideCamera"></select></label><label>Output for launch checks<select id="guideOutput"></select></label><p>Connect the camera in the next check. Use digital only to rehearse without a printer.</p></section>
+<section><p id="guideSummary"></p><p>Creates a saved setup with fresh guest settings. Your previous saved setups and gallery stay intact. Test before starting a live session.</p></section>
+</div><p id="guideProblem" role="alert"></p><div class="row"><button id="guideBack">Back</button><button class="primary" id="guideNext">Next</button></div>
+</dialog>
+<div role="status" id="msg">Opening local collection…</div>
 <dialog id="brandDialog" aria-labelledby="brandTitle">
 <div class="panelHead"><h2 id="brandTitle">Guest branding</h2><button id="cancelBrand">Cancel</button></div>
 <div id="brandGrid"><div><div id="brandPreview"><img alt="" hidden><small></small><b></b><span></span></div>
-<div id="layoutTools" hidden>
+<div id="layoutTools" hidden><h3>Welcome layout</h3>
+<label>Preview orientation<select id="previewShape"><option value="auto">Adaptive</option><option value="tall">Portrait</option><option value="wide">Landscape</option></select></label>
+<label><input type="checkbox" id="snapCenter"> Snap near center</label>
+<label><input type="checkbox" id="showLines"> Show alignment grid</label>
 <div class="pair"><label>Layout<select id="arrangement"><option value="auto">Automatic</option><option value="center">Center stage</option><option value="corner">Lower left</option><option value="split">Across the frame</option><option value="custom">Custom</option></select></label>
 <label>Move<select id="movePart"><option value="0">Title and heading</option><option value="2">Start button</option></select></label></div>
 <small>Choose a layout or drag the title and button. Use the sliders for fine adjustments.</small>
 <div class="pair"><label>Horizontal <output id="valueX"></output><input type="range" id="moveX" min="0" max="100"></label><label>Vertical <output id="valueY"></output><input type="range" id="moveY" min="0" max="100"></label></div>
-<div class="row"><button id="undoPlacement">Undo move</button><button id="resetPlacement">Reset</button></div>
+<div class="row"><button id="undoPlacement">Undo move</button><button id="redoPlacement">Redo move</button><button id="resetPlacement">Reset</button></div>
 <div class="row"><button id="saveScreen">Export template</button><button id="loadScreen">Import template</button><input id="screenFile" type="file" accept=".json" hidden></div>
 <small id="layoutStatus" role="status"></small>
 </div></div>
-<div><label>Studio or host name<input id="brandName" maxlength="42" placeholder="Use the event name"></label>
+<div><label>Starter theme<select id="starter"></select></label><label>Studio or host name<input id="brandName" maxlength="42" placeholder="Use the event name"></label>
 <div class="pair"><label>Accent<input id="brandColor" type="color" value="#125a50"></label>
 <label>Between sessions<select id="brandIdle"><option value="live">Show camera</option><option value="cover">Welcome screen</option></select></label></div>
 <small>Light colors are darkened for contrast. The welcome screen hides the preview while the camera stays connected. </small>
@@ -343,7 +532,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <label>Heading above event<input id="screenKicker" maxlength="36" placeholder="PHOTO BOOTH"></label>
 <div class="pair"><label>Text position<select id="screenAlign"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></label>
 <label>Title style<select id="screenFont"><option value="classic">Classic</option><option value="modern">Modern</option></select></label></div>
-<label>Background<select id="screenStyle"><option value="rings">Rings</option><option value="plain">Solid accent</option><option value="dusk">Dusk</option><option value="lagoon">Lagoon</option><option value="photo">My image</option></select></label>
+<label>Background<select id="screenStyle"><option value="rings">Rings</option><option value="plain">Solid accent</option><option value="gold">Gold lines</option><option value="white">White</option><option value="pastel">Pastel</option><option value="neon">Neon</option><option value="dusk">Dusk</option><option value="lagoon">Lagoon</option><option value="photo">My image</option></select></label>
 <div id="wallTools" hidden>
 <label>Background image · PNG or JPEG up to 8 MB<input id="wallFile" type="file" accept="image/png,image/jpeg"></label>
 <label>Keep visible<select id="screenFocus"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></label>
@@ -389,16 +578,16 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <section id="guestBanner" hidden><h1 id="greeting"></h1><div><span id="poseMeter"></span><span id="cueLine" aria-live="polite"></span><span id="reviewClock" hidden></span></div></section>
 <section class="grid" id="work"><div><div id="stage">
 <button id="welcomeCover" hidden><img alt="" hidden><small></small><b></b><span>Tap for camera</span></button>
-<div id="intro"><svg viewBox="0 0 92 70" fill="none" stroke="#ffb48e" stroke-width="4"><path d="M4 20Q4 14 11 14H27L34 4H57L65 14H81Q88 14 88 21V58Q88 66 80 66H12Q4 66 4 58Z"/><circle cx="46" cy="39" r="17"/><path d="M72 24H79"/></svg><h1>Ready for a photo?</h1>Connect a camera or choose pictures from this device. Your photos stay in this browser.</div>
-<video id="live" autoplay muted playsinline hidden></video><canvas id="sheet" role="img" aria-label="Composed photo print preview" hidden></canvas><canvas id="movie" hidden></canvas><output id="count"></output></div>
+<div id="intro"><svg aria-hidden="true" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid slice"><rect width="960" height="500" fill="#292949"/><circle cx="727" cy="189" r="99" fill="#f8c499"/><path fill="#7771b1" d="M0 320Q260 190 480 300T960 180V500H0"/><path fill="#4d4b85" d="M0 196Q193 179 420 318T960 247V500H0"/><path fill="#20233e" d="M0 281Q202 261 335 357T960 339V500H0"/><path fill="none" stroke="#eee2fa" opacity=".32" d="M640 348h126m-145 14h189m-156 13h83m-147 18h171M558 69q12 -6 23 4q5 -10 18 -11M600 94q10 -4 16 3q7 -8 14 -9"/></svg><div><small id="introTag">CAMERA PREVIEW</small><h1 id="introName">Ready for a photo?</h1><p id="introDetail">Connect your camera or add photos to begin.</p></div></div>
+<video id="live" autoplay muted playsinline hidden></video><canvas id="sheet" role="img" aria-label="Composed photo print preview" hidden></canvas><canvas id="movie" hidden></canvas><div id="guides" hidden></div><output id="count"></output></div>
 <footer><button id="connect">Connect camera</button><button class="primary" id="snap" disabled>Capture</button><button id="pick">Add photos</button><button id="tether">Watch camera folder</button><button id="clear">Start over</button><button id="bounce" hidden>Boomerang GIF</button><button id="record" hidden>Record silent video</button><button id="series" hidden>Capture sequence</button><button id="cancelSequence" hidden>Cancel session</button><button id="finish" class="primary" hidden>Save &amp; finish</button><button id="adjustPhotos" hidden>Adjust photos</button><button id="redoPose" hidden>Retake one pose</button><button id="again" hidden>Retake all</button><button id="discardGuest" hidden>Discard session</button><button id="reconnect" hidden>Reconnect camera</button></footer><small id="folderState" role="status" hidden></small>
 <section id="clipBox" hidden><video id="clip" controls playsinline style="width:100%;max-height:290px;background:#102521"></video><div class="row"><button id="downloadVideo">Download WebM</button><button id="retakeVideo">Retake video</button><button id="swapVideo">Switch take</button><button id="keepVideo">Keep local copy</button><button id="discardVideo">Discard clip</button></div></section>
 <input id="files" type="file" multiple accept="image/jpeg,image/png,image/webp" hidden>
 <div class="row" id="review" hidden><button id="save" class="primary">Save to gallery</button><button id="jpeg">Download JPG</button><button id="previewGif">Preview GIF</button><button id="gif">Download GIF</button><button id="pdf">Save PDF</button><button id="shareDraft">Share</button><button id="print">Print 4 × 6</button><button id="retake">Remove last</button></div>
 </div><aside><div class="panelHead"><h2>Session</h2><button id="manage">Event setups</button></div>
-<button class="primary" id="launch">Launch event</button>
+<div class="row"><button id="checkButton">Setup check</button><button id="quickPractice">Rehearse</button></div>
 <label>Event name<input id="eventName" maxlength="50" placeholder="Enter an event"></label>
-<label>Print layout<select id="layout"><option value="single">Single portrait</option><option value="wide">Single landscape</option><option value="strips">Two strips · 3 poses</option><option value="grid">Grid · 4 poses</option></select></label>
+<details id="clientInfo"><summary>Event details</summary><label>Event date<input type="date" id="eventDate"></label><label>Client<input maxlength="80" id="clientName"></label><small>Included in setup exports.</small></details><label>Print layout<select id="layout"><option value="single">Single portrait</option><option value="wide">Single landscape</option><option value="strips">Two strips · 3 poses</option><option value="grid">Grid · 4 poses</option></select></label>
 <div class="row"><button class="primary" id="design">Design layout</button><button id="xml">Load XML + art</button><button id="export">Save XML</button></div><input id="template" type="file" hidden multiple accept=".xml,.png,.jpg,.jpeg">
 <small id="dims"></small>
 <label>Look<select id="look"><option value="none">Natural</option><option value="grayscale(1)">Black &amp; white</option><option value="sepia(.55)">Warm sepia</option><option value="saturate(1.45) contrast(1.08)">Vivid</option><option value="brightness(1.1) contrast(.9)">Soft light</option><option value="grayscale(1) contrast(1.35)">Noir</option></select></label>
@@ -430,6 +619,8 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <input type="hidden" hidden id="sessionDesign" value="{}"><button id="editFlow">Session screens</button>
 <input hidden type="hidden" id="choicePolicy" value="{}"><button id="editChoices">Guest choices</button>
 <label>Guest photo editing<select id="guestEdits"><option value="off">Off</option><option value="tone">Brightness and contrast</option><option value="looks">Tone and approved looks</option></select></label>
+<label>Retake limit per round<select id="redoLimit"><option value="any">Unlimited</option><option value="0">No retakes</option><option value="1">One</option><option value="2">Two</option><option value="3">Three</option></select></label>
+<label>Discard confirmation<select id="discardPolicy"><option value="direct">Immediate</option><option value="confirm">Ask first</option></select></label>
 <details id="guestTools"><summary>Guest screen &amp; pose timing</summary>
 <label>Welcome message<input id="welcome" maxlength="64" placeholder="Use the event name"></label>
 <label>Start button<input id="startLabel" maxlength="28" placeholder="Start session"></label>
@@ -451,7 +642,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <input type="hidden" hidden id="survey" value="[]"><small id="surveyStatus"></small>
 <div class="row"><button id="editSurvey">Guest survey</button><button id="viewResponses">Responses</button></div>
 <label>Camera<select id="devices"><option value="">Default camera</option></select></label>
-<details id="cameraTools"><summary>Camera settings</summary>
+<label><input type="checkbox" id="mirrorLive" checked> Mirror preview</label><label><input type="checkbox" id="frameLive"> Show framing guides</label><details id="cameraTools"><summary>Camera settings</summary>
 <p id="cameraState" role="status">Camera disconnected</p>
 <button id="scanCameras">Refresh cameras</button>
 <small id="cameraListStatus" role="status">Connect once to allow device names. Changing the camera disconnects the current preview.</small>
@@ -464,9 +655,9 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <small>Choose a camera listed above for live video. For tethered JPEGs, disconnect live video and choose Watch camera folder. Use your camera software or the Windows WIA helper to send new files there.</small>
 </details>
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
-<small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Preview is mirrored. Output is unmirrored.</small>
+<small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Mirroring only affects the preview.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><label>View<select id="galleryMode"><option value="grid">Grid</option><option value="list">List</option></select></label><label>Thumbnail size<select id="thumbSize"><option>160</option><option selected>220</option><option>320</option></select></label><button id="onlyStars" aria-pressed="false">Favorites</button></div><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -500,7 +691,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
   <section id="desk">
    <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="rotate">Rotate layout</button></div>
    <div id="board" aria-label="Print layout"></div>
-   <small id="paperInfo"></small>
+   <small id="paperInfo"></small><label><input type="checkbox" id="safeMargin"> Show ⅛ inch safe margin</label><small>Keep important details inside the dashed line. Guides do not print.</small>
   </section>
   <section id="tools">
    <label>Layer<select id="slotList"></select></label>
@@ -549,11 +740,11 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
  <div class="row"><button class="primary" id="newEvent">Save current as new</button><button id="importSetup">Import JSON</button></div>
  <input type="file" id="setupFile" hidden accept=".json">
  <hr>
- <label>Saved setups<select id="eventList"></select></label>
+ <label><input type="checkbox" id="showArchived"> Show archived setups only</label><label>Saved setups<select id="eventList"></select></label>
  <div id="eventActions" class="row">
   <button class="primary" id="openEvent">Load</button><button id="updateEvent">Replace settings</button>
   <button id="duplicateEvent">Duplicate</button><button id="renameEvent">Rename</button>
-  <button id="exportEvent">Export JSON</button><button id="deleteEvent">Delete</button>
+  <button id="archiveSetup">Archive</button><button id="exportEvent">Export JSON</button><button id="deleteEvent">Delete</button>
  </div>
  <small>Rename and Duplicate use the name above. Changes never rewrite previously saved prints.</small>
  <p id="eventStatus" role="status"></p>
@@ -3110,7 +3301,7 @@ const $=id=>document.getElementById(id), on=(id,fn)=>$(id).onclick=()=>run(fn)
 let db,stream,shots=[],busy=false,dirty=false,custom,records=[],timer
 function say(s,bad=false){$('msg').textContent=s;$('msg').classList.toggle('bad',bad)}
 function check(ok,s='Invalid data'){if(!ok)throw Error(s)}
-async function run(fn){try{await fn()}catch(e){say(e.name==='QuotaExceededError'?'Storage full. Free space or download your print before leaving.':e.message||String(e),true)}}
+async function run(fn){try{await fn()}catch(e){say(guest?'Please ask the operator for help. Try again when ready.':e.name==='QuotaExceededError'?'Storage full. Free space or download your print before leaving.':e.message||String(e),true)}}
 const presets={
  single:[1200,1800,[[1,0,0,1200,1800]]],
  wide:[1800,1200,[[1,0,0,1800,1200]]],
@@ -3437,6 +3628,10 @@ function screenSettings(b){
  return next
 }
 const backgrounds={
+ gold:'linear-gradient(130deg,#171717 12%,#d7b467 12.1%,#181818 12.4% 15%,#b49155 15.2%,#141414 15.4% 85%,#b49155 85.2%,#181818 85.4%)',
+ white:'linear-gradient(white,white)',
+ pastel:'linear-gradient(120deg,#fce2de,#e1e5fe)',
+ neon:'linear-gradient(140deg,#25154d 4%,#c264fd 4.4%,#231240 5% 94%,#51d6ec 94.6%,#29144e 95%)',
  plain:'none',
  rings:'radial-gradient(circle at 100% 0%,#ffffff10 0 18%,transparent 18.1% 24%,#ffffff10 24.1% 24.25%,transparent 24.35%),radial-gradient(circle at 0 100%,#ffffff0d 0 24%,transparent 24.1% 29%,#ffffff14 29.1% 29.25%,transparent 29.35%)',
  dusk:'radial-gradient(ellipse at 85% 110%,#963f37,transparent 58%),linear-gradient(125deg,#241e43,#582646)',
@@ -3470,7 +3665,7 @@ function brandImage(img,url){
  img.hidden=!url
 }
 const arrangements={center:[50,28,50,85],corner:[0,55,0,100],split:[0,15,100,90]}
-let positions=null,moves=[],moving=null
+let positions=null,moves=[],redoMoves=[],moving=null
 const placementOf=el=>[el.querySelector('b'),el.querySelector('span')]
 function positionParts(el){
  if(!el.classList.contains('placed')||!el.clientWidth||!el.clientHeight)return
@@ -3513,10 +3708,11 @@ function layoutControls(){
  for(const [i,key] of ['X','Y'].entries()){
   $('move'+key).value=pts[part+i];$('value'+key).textContent=pts[part+i]+'%'
  }
- $('undoPlacement').disabled=!moves.length
+ $('undoPlacement').disabled=!moves.length;$('redoPlacement').disabled=!redoMoves.length
  placementOf($('brandPreview')).forEach((item,i)=>item.dataset.selected=i*2===part?'yes':'no')
 }
 function rememberPosition(){
+ redoMoves=[]
  moves.push(positions?.slice()||null);if(moves.length>40)moves.shift()
 }
 function changePosition(pts,save=true){
@@ -3529,7 +3725,8 @@ $('arrangement').onchange=()=>{
  changePosition(key==='auto'?null:arrangements[key]||positions||arrangements.center)
 }
 $('movePart').onchange=layoutControls
-on('undoPlacement',()=>{if(moves.length)changePosition(moves.pop(),false)})
+on('undoPlacement',()=>{if(moves.length){redoMoves.push(positions?.slice()||null);changePosition(moves.pop(),false)}})
+on('redoPlacement',()=>{if(redoMoves.length){moves.push(positions?.slice()||null);changePosition(redoMoves.pop(),false)}})
 on('resetPlacement',()=>changePosition(null))
 for(const [axis,key] of ['X','Y'].entries()){
  const input=$('move'+key)
@@ -3542,6 +3739,8 @@ for(const [axis,key] of ['X','Y'].entries()){
  input.onchange=input.onblur=()=>{adjusting=false}
 }
 const board=$('brandPreview')
+$('previewShape').onchange=()=>board.dataset.shape=$('previewShape').value
+$('showLines').onchange=()=>board.classList.toggle('lines',$('showLines').checked)
 function currentPlacement(){
  if(positions)return positions.slice()
  const box=board.getBoundingClientRect()
@@ -3570,6 +3769,7 @@ board.onpointermove=e=>{
  const ratio=(v,delta,space)=>Math.max(0,Math.min(100,Math.round(v+delta*100/Math.max(1,space-24))))
  next[d.part]=ratio(next[d.part],dx,board.clientWidth-d.item.offsetWidth)
  next[d.part+1]=ratio(next[d.part+1],dy,board.clientHeight-d.item.offsetHeight)
+ if($('snapCenter').checked)for(const k of [d.part,d.part+1])if(Math.abs(next[k]-50)<=3)next[k]=50
  changePosition(next,false)
 }
 board.onpointercancel=e=>{
@@ -3599,7 +3799,7 @@ $('screenFile').onchange=async()=>{
   check(data.format==='CoveScreen'&&data.version===1&&d&&['Style','Align','Kicker','Font','Focus','positions','wall'].every(k=>Object.hasOwn(d,k))&&typeof d.color==='string'&&/^#[a-f0-9]{6}$/i.test(d.color),'Invalid screen template')
   const clean=screenSettings(d)
   for(const k of Object.keys(screenDefaults))if(!['Action','Timeout'].includes(k))$('screen'+k).value=clean[k]
-  $('brandColor').value=d.color;draftWall=clean.wall;positions=clean.positions;moves=[]
+  $('brandColor').value=d.color;draftWall=clean.wall;positions=clean.positions;moves=[];redoMoves=[]
   previewBrand();$('brandError').textContent=''
   $('layoutStatus').textContent='Template loaded. Apply branding to keep it.'
  }catch{if(ticket===brandGeneration)$('layoutStatus').textContent='Invalid screen template. Design unchanged.'}
@@ -3607,6 +3807,7 @@ $('screenFile').onchange=async()=>{
 }
 function paintBrand(el,b){
  el.style.setProperty('--tone',accent(b.color))
+ el.dataset.background=b.Style
  el.dataset.kicker=b.Kicker.trim()||'PHOTO BOOTH'
  el.dataset.align=el.style.textAlign=b.Align;el.dataset.font=b.Font
  el.style.backgroundSize='cover';el.style.backgroundPosition=b.Focus
@@ -3653,8 +3854,9 @@ $('wallFile').onchange=async()=>{
 on('removeWall',()=>{brandGeneration++;draftWall='';$('screenStyle').value='rings';$('applyBrand').disabled=false;$('brandError').textContent='';previewBrand()})
 for(const id of ['brandName','brandColor','brandIdle'])$(id).oninput=previewBrand
 on('editBrand',()=>{
+ $('starter').value='';$('previewShape').value='auto';board.dataset.shape='auto';$('showLines').checked=false;board.classList.remove('lines')
  const b=readBrand($('branding').value)||{name:'',color:'#125a50',idle:'live',logo:''}
- positions=b.positions?.slice()||null;moves=[];moving=null;$('movePart').value='0';$('layoutStatus').textContent=''
+ positions=b.positions?.slice()||null;moves=[];redoMoves=[];moving=null;$('movePart').value='0';$('layoutStatus').textContent=''
  $('brandName').value=b.name;$('brandColor').value=b.color;$('brandIdle').value=b.idle;draftLogo=b.logo;draftWall=b.wall||''
  for(const [k,v] of Object.entries(screenDefaults))$('screen'+k).value=b[k]??v
  $('brandError').textContent='';$('applyBrand').disabled=false;previewBrand();$('brandDialog').showModal()
@@ -4123,6 +4325,10 @@ function guestBanner(done){
  $('discardGuest').hidden=!done
  $('discardGuest').disabled=busy
 }
+let retakesUsed=0,retakeIdle
+function retakesLeft(){
+ return $('redoLimit').value==='any'?Infinity:Math.max(0,Number($('redoLimit').value)-retakesUsed)
+}
 let guest=false,resetClock,stopSequence=false
 // Active only after PIN setup. No photos or answers are kept in this counter.
 let rehearsal=null
@@ -4158,6 +4364,10 @@ function guestControls(done){
  $('redoPose').hidden=!guest||!done||!!surveying||shots.length<2||!stream
  $('redoPose').disabled=busy
  $('again').disabled=$('finish').disabled=busy
+ if(guest&&done&&!surveying&&Number.isFinite(retakesLeft())){
+  if(!retakesLeft())$('again').hidden=$('redoPose').hidden=true
+  $('poseMeter').textContent='Review · '+retakesLeft()+' retakes left'
+ }
  $('reconnect').hidden=!guest||!!stream||done
  $('reconnect').disabled=busy
  updateBrand()
@@ -4177,7 +4387,7 @@ function guestControls(done){
   $('snap').textContent='Choose your photos'
   if(!$('welcomeCover').hidden&&readBrand($('branding').value).Action==='start')$('welcomeCover').querySelector('span').textContent='Choose your photos'
  }
- if(guest)say(between?'Ready for your next pose. Tap to continue before time runs out.':!$('welcomeCover').hidden?'The camera is connected. No photo is taken until you start.':surveying?'Survey in progress':done?(rehearsal?'Review or retake. Finishing discards this round.':'Your photos are ready. Save or retake before time runs out.'):stream?'Follow the prompts and look at the camera.':'Camera disconnected. Reconnect to continue.')
+ if(guest)say(between?'Ready for your next pose. Tap to continue before time runs out.':!$('welcomeCover').hidden?'The camera is connected. No photo is taken until you start.':surveying?'Survey in progress':done&&!retakesLeft()?(rehearsal?'Review your photos. Finish to clear this practice round.':'Your photos are ready. Save before time runs out.'):done?(rehearsal?'Review or retake. Finishing discards this round.':'Your photos are ready. Save or retake before time runs out.'):stream?'Follow the prompts and look at the camera.':'Camera disconnected. Reconnect to continue.')
 }
 let appliedTones=[],draftTones=null,toneFrame=0
 const baseTone=()=>({look:$('look').value,brightness:100,contrast:100})
@@ -4315,11 +4525,12 @@ on('confirmRedo',async()=>{
   const original=shots[index]
   shots[index]=replacement
   try{draw()}catch(e){shots[index]=original;replacement.close();draw();throw e}
-  original.close();closeRedo();startReset();say('Pose '+(index+1)+' updated. Review before saving.')
+  original.close();retakesUsed++;closeRedo();sync();startReset();say('Pose '+(index+1)+' updated. Review before saving.')
  }catch(e){if(current()){closeRedo();say('Retake failed. The original pose was kept.',true)}}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('redoDialog').open)closeRedo()})
 function discardGuest(){
+ clearTimeout(retakeIdle);retakesUsed=0
  if($('liveMonitor').open)hideMonitor()
  resetTuning();closeRedo()
  releaseChoice()
@@ -4349,7 +4560,7 @@ function startReset(duration=null){
  }
  tick()
 }
-on('discardGuest',()=>{if(guest&&!busy){discardGuest();say('Session discarded. Ready for the next guest.')}})
+on('discardGuest',()=>{if(guest&&!busy&&($('discardPolicy').value==='direct'||confirm('Discard this session and start over?'))){discardGuest();say('Session discarded. Ready for the next guest.')}})
 let pinAttempt=0
 function pinDialog(practice=false,monitor=false){
  pinAttempt++
@@ -4577,7 +4788,12 @@ $('pinForm').onsubmit=async e=>{
  if(!guest){disconnect();if(returnRounds!==null)await openGuide(returnRounds)}
  else speakCue($('welcome').value.trim()||(activePolicy()?spoken('Choose your photos','Piliin ang iyong mga larawan'):!$('welcomeCover').hidden?(readBrand($('branding').value)?.Action==='start'?spoken('Tap to start countdown','Pindutin para simulan ang countdown'):spoken('Tap for camera','Pindutin para sa kamera')):spoken('Tap start when ready','Pindutin ang simula kapag handa na')))
 }
-on('again',discardGuest)
+on('again',()=>{
+ if(!guest||busy||!retakesLeft())return
+ const used=retakesUsed+1
+ discardGuest();retakesUsed=used
+ retakeIdle=setTimeout(()=>{if(!busy&&!shots.length)retakesUsed=0},Number($('reviewTime').value)*1000)
+})
 on('reconnect',camera)
 on('finish',async()=>{
  if(paused()||!guest||busy||$('redoDialog').open||$('tuneDialog').open||shots.length!==poses()||pendingSurvey&&!pendingSurvey.complete)return
@@ -4664,6 +4880,7 @@ on('tether',async()=>{
  catch(e){if(e.name!=='AbortError')throw e}
 })
 function sync(){
+ updateHome()
  const [w,h]=layout(),done=shots.length===poses()
  surveyStatus()
  $('viewResponses').disabled=busy
@@ -4692,6 +4909,7 @@ function sync(){
  watchControls(done)
  filmControls()
  cameraControls()
+ updatePreview()
  $('openQR').disabled=$('deskButton').disabled=busy
 }
 // Replace green before color filters and artwork, without mutating the source.
@@ -4916,12 +5134,14 @@ async function capture(sequence=guest,direct=false){
    const delay=Math.max(direct&&!shots.length?3:0,Number($('wait'+(shots.length+1)).value||$('delay').value))
    for(let i=delay;i>0&&!stopSequence;i--){
     $('count').textContent=i
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('count').animate([{transform:'scale(.85)'},{transform:'scale(1)'}],180)
     for(let j=0;j<10&&!stopSequence;j++)await new Promise(r=>setTimeout(r,100))
    }
    if(stopSequence)break
    check(stream&&$('live').readyState>=2,'No camera frame. Reconnect and retry.')
    const source=stream,frame=await createImageBitmap($('live'))
    if(source!==stream||stopSequence){frame.close();break}
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('stage').animate([{filter:'brightness(1.45)'},{filter:'brightness(1)'}],180)
    shots.push(frame);if(guest&&shots.length===poses())beginSurvey();draw()
    if(sequence&&shots.length<poses()&&!stopSequence){
     $('count').textContent='✓';await new Promise(r=>setTimeout(r,700))
@@ -5066,7 +5286,7 @@ on('makeQR',async()=>{
 on('saveQR',()=>download('Cove-event-QR.png',$('qrCanvas').toDataURL()))
 // Read one consistent snapshot. Old summary rows acquire session metadata on first use.
 let reportRows=[],reportResult=null,reportOffset=0,reportGeneration=0,reportTime=''
-async function readReport(readonly=false){
+async function readReport(readonly=false,summaryOnly=false){
  const facts=[]
  await archiveTransaction(readonly?'readonly':'readwrite',(prints,options,guard)=>{
   const keys=prints.getAllKeys()
@@ -5085,6 +5305,7 @@ async function readReport(readonly=false){
    }
    function photo(card){add(card.prefs.eventName,card.date,{photos:1,session:card.session,unknown:card.session?0:1})}
    for(const c of cards.result)if(Object.hasOwn(c,'session')&&ids.delete(c.id))photo(c)
+   if(summaryOnly&&ids.size){facts.incomplete=true;return}
    const missing=ids.values()
    function next(){
     const item=missing.next()
@@ -6413,7 +6634,7 @@ function exportSurveyCSV(){
  const lines=responses.flatMap(r=>r.answers.map(a=>[r.id,r.date,r.name,a.title,a.kind,a.value].map(cell).join(',')))
  download('Cove-survey.csv',new Blob(['\ufeffPrintID,UTC,Event,Question,Type,Answer\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}))
 }
-const fields=[...Object.keys(cameraDefaults),...Object.keys(filmDefaults),'guestEdits','choiceTemplates','choicePolicy','sessionDesign','branding','voiceMode','reviewCue','savedCue','startTrigger','survey',...Object.keys(animationDefaults),...timingFields,'welcome','startLabel','theme','reviewTime','movieFrame','movieLength','keyMode','keyColor','eventName','layout','caption','look','delay']
+const fields=['redoLimit','discardPolicy','eventDate','clientName',...Object.keys(cameraDefaults),...Object.keys(filmDefaults),'guestEdits','choiceTemplates','choicePolicy','sessionDesign','branding','voiceMode','reviewCue','savedCue','startTrigger','survey',...Object.keys(animationDefaults),...timingFields,'welcome','startLabel','theme','reviewTime','movieFrame','movieLength','keyMode','keyColor','eventName','layout','caption','look','delay']
 // Working copy only. The studio receives serialized XML on Apply.
 let draft,activeSlot=0,past=[],future=[],drag
 const slotInputs=['pose','leftPx','topPx','widthPx','heightPx']
@@ -6602,6 +6823,7 @@ function paintDesigner(){
  board.replaceChildren();$('slotList').replaceChildren()
  Object.assign(board.style,{background:bg,aspectRatio:w+'/'+h,width:'min(100%,'+(58*w/h)+'vh)'})
  $('paperColor').value=bg
+ board.style.setProperty('--safeX',3750/w+'%');board.style.setProperty('--safeY',3750/h+'%')
  $('paperInfo').textContent=w+' × '+h+' px  /  300 dpi  /  '+new Set(photoSlots().map(s=>s[0])).size+' poses'
  slots.forEach((s,i)=>{
   const button=document.createElement('button')
@@ -6790,10 +7012,11 @@ function eventAction(id,fn){
  })
 }
 async function loadSetups(key){
- const all=[]
+ const all=[],archived=$('showArchived').checked
+ $('archiveSetup').textContent=archived?'Restore setup':'Archive'
  await tx('options','readonly',s=>{
   const cursor=s.openCursor(IDBKeyRange.bound('event/','event/\uffff'))
-  cursor.onsuccess=()=>{const c=cursor.result;if(c){all.push({eventName:c.value.eventName});c.continue()}}
+  cursor.onsuccess=()=>{const c=cursor.result;if(c){if((c.value.archived===true)===archived)all.push({eventName:c.value.eventName});c.continue()}}
  })
  const list=$('eventList')
  list.replaceChildren()
@@ -6821,15 +7044,26 @@ async function createSetup(p,previous){
    if(previous)s.delete(previous)
   }
  })
+ $('showArchived').checked=false
  await loadSetups(key);$('setupName').value=p.eventName
  $('eventStatus').textContent='Saved '+p.eventName
 }
 async function manageSetups(stillWanted=()=>true){
+ $('showArchived').checked=false
  $('setupName').value=$('eventName').value
  $('eventStatus').textContent=''
  await loadSetups(eventKey($('setupName').value))
  if(stillWanted())$('events').showModal()
 }
+$('showArchived').onchange=()=>run(()=>loadSetups())
+eventAction('archiveSetup',async()=>{
+ const key=$('eventList').value,archived=!$('showArchived').checked
+ await tx('options','readwrite',s=>{
+  const q=s.get(key)
+  q.onsuccess=()=>{if(q.result)s.put({...q.result,archived},key);else s.transaction.abort()}
+ })
+ await loadSetups();$('eventStatus').textContent=archived?'Setup archived. Photos are unchanged.':'Setup restored.'
+})
 on('manage',manageSetups)
 on('closeEvents',()=>$('events').close())
 $('eventList').onchange=()=>{$('setupName').value=$('eventList').selectedOptions[0].text;$('eventStatus').textContent=''}
@@ -6881,6 +7115,10 @@ $('setupFile').onchange=async()=>{
 function settings(){return {...Object.fromEntries(fields.map(k=>[k,$(k).value])),custom:$('layout').value==='custom'?custom:null}}
 function valid(p){
  check(p&&typeof p==='object')
+ p.redoLimit??='any';p.discardPolicy??='direct'
+ check(['any','0','1','2','3'].includes(p.redoLimit)&&['direct','confirm'].includes(p.discardPolicy),'Invalid guest review rules')
+ p.eventDate??='';p.clientName??=''
+ check(typeof p.eventDate==='string'&&(!p.eventDate||/^\d{4}-\d\d-\d\d$/.test(p.eventDate))&&typeof p.clientName==='string'&&p.clientName.length<=80&&!/[\x00-\x1f]/.test(p.clientName),'Invalid event details')
  checkGuestOptions(p)
  if(p.survey===undefined)p.survey='[]'
  p.survey=JSON.stringify(surveyQuestions(p.survey))
@@ -6914,7 +7152,7 @@ async function init(){
    try{valid(p);if(p.layout==='custom')useXML(p.custom,await restoreArt(p));for(const k of fields)$(k).value=p[k]}
    finally{busy=false;sync()}
   }
-  sync()
+  sync();refreshHome()
  })
 }
 on('prefs',async()=>{const p=setupWithImages();await tx('options','readwrite',s=>s.put(p,'studio'));say('Settings saved')})
@@ -6925,6 +7163,7 @@ async function savePrint(){
  let row={id:crypto.randomUUID(),session:sessionKey,date:new Date().toISOString(),prefs:settings(),image:jpg()}
  if(appliedTones.length)row.prefs.photoAdjustments=appliedTones.map(t=>({...t}))
  for(const k of [...Object.keys(cameraDefaults),...Object.keys(filmDefaults)])delete row.prefs[k]
+ delete row.prefs.redoLimit;delete row.prefs.discardPolicy;delete row.prefs.clientName;delete row.prefs.eventDate
  delete row.prefs.guestEdits;delete row.prefs.choiceTemplates;delete row.prefs.choicePolicy;delete row.prefs.branding;delete row.prefs.sessionDesign
  busy=true;sync();$('save').disabled=true
  try{
@@ -7020,6 +7259,9 @@ async function gallery(rebuild=false){
   summary=await catalog(rebuild,true,active);limited=true
  }
  if(id!==viewId||$('history').hidden)return
+ const favorites=await tx('options','readonly',s=>s.getAllKeys(IDBKeyRange.bound('star/','star/\uffff')))
+ if(!active())return
+ stars=new Set(favorites.map(k=>k.slice(5)))
  records=summary.sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
  const names=new Map(),picker=$('archiveName'),previous=picker.value
  for(const {prefs} of records)if(prefs.eventName.trim())names.set(eventKey(prefs.eventName),prefs.eventName.trim())
@@ -7038,6 +7280,7 @@ function localDay(iso){
 function filtered(){
  const query=$('search').value.trim().normalize('NFC').toLowerCase(),exact=$('matchEvent').value==='exact',day=$('takenOn').value
  const rows=records.filter(r=>{
+  if($('onlyStars').getAttribute('aria-pressed')==='true'&&!stars.has(r.id))return false
   const name=r.prefs.eventName.trim().normalize('NFC').toLowerCase()
   return (!query||(exact?name===query:name.includes(query)))&&(!day||localDay(r.date)===day)
  })
@@ -7046,6 +7289,7 @@ function filtered(){
  return rows
 }
 function clearGalleryFilters(){
+ $('onlyStars').setAttribute('aria-pressed','false')
  $('search').value='';$('takenOn').value='';$('matchEvent').value='part';$('gallerySort').value='new';pageIndex=0
 }
 on('resetFilters',()=>{clearGalleryFilters();return render()})
@@ -7074,9 +7318,19 @@ async function render(){
   const el=document.createElement('article'),img=new Image(),h=document.createElement('h2'),date=document.createElement('small')
   img.src=r.image;img.loading='lazy';img.alt='Saved print';h.textContent=r.prefs.eventName;date.textContent=new Date(r.date).toLocaleString()
   el.append(img,h,date)
-  for(const [label,fn] of [['JPG',()=>download('Cove-'+r.id+'.jpg',r.image)],['PDF',()=>pdfPhoto(r.image)],['Share',()=>openSharing(r.image)],['Deliver',()=>openDelivery(r.id)],['Print',()=>openDesk({name:r.prefs.eventName,session:r.session||r.id,data:r.image})],['Delete',async()=>{if(confirm('Delete this saved print, linked survey response and delivery history?')){await archiveTransaction('readwrite',(s,o)=>{s.delete(r.id);o.delete(catalogKey(r.id));o.delete(responseKey(r.id));o.delete(deliveryKey(r.id))});notifyResponses();await gallery()}}]]){
+  for(const [label,fn] of [['JPG',()=>download('Cove-'+r.id+'.jpg',r.image)],['PDF',()=>pdfPhoto(r.image)],['Share',()=>openSharing(r.image)],['Deliver',()=>openDelivery(r.id)],['Print',()=>openDesk({name:r.prefs.eventName,session:r.session||r.id,data:r.image})],['Delete',async()=>{if(confirm('Delete this saved print, linked survey response and delivery history?')){await archiveTransaction('readwrite',(s,o)=>{s.delete(r.id);o.delete("star/"+r.id);o.delete(catalogKey(r.id));o.delete(responseKey(r.id));o.delete(deliveryKey(r.id))});notifyResponses();await gallery()}}]]){
    let button=document.createElement('button');button.textContent=label;button.onclick=()=>run(fn);el.append(button)
   }
+  const star=document.createElement('button')
+  star.textContent=stars.has(r.id)?'★ Favorite':'☆ Favorite'
+  star.setAttribute('aria-pressed',String(stars.has(r.id)))
+  star.onclick=()=>run(async()=>{
+   const value=!stars.has(r.id)
+   await tx('options','readwrite',s=>value?s.put(true,'star/'+r.id):s.delete('star/'+r.id))
+   if(value)stars.add(r.id);else stars.delete(r.id)
+   await render()
+  })
+  el.append(star)
   cards.append(el)
  }
 }
@@ -7713,6 +7967,7 @@ function switchView(g){
  viewId++;renderId++;pageIndex=0
  $('history').hidden=!g;$('work').hidden=g
  $('library').setAttribute('aria-pressed',String(g));$('studio').setAttribute('aria-pressed',String(!g))
+ window.scrollTo(0,0);if(!g)refreshHome()
  if(g){endWatch();disconnect();return gallery()}records=[];$('cards').replaceChildren();sync()
 }
 on('library',()=>switchView(true));on('studio',()=>switchView(false))
@@ -7900,7 +8155,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.45.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.46.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}
@@ -7940,5 +8195,195 @@ document.onkeydown=e=>{
 window.onbeforeunload=e=>{if(dirty||recording||clipURL){e.preventDefault();e.returnValue=true}}
 window.onpagehide=()=>{cancelResume();silenceCue();if(guest&&!busy)discardGuest();$('responseDialog').close();endWatch();disconnect()}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+// Operator navigation delegates to the same checked actions as the capture workspace.
+const studioIcons={
+ studio:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+ leave:'M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+ monitorButton:'M4 3v17h17M9 15v-5m5 5V5m5 10V8',
+ navEvents:'M4 5h16v16H4zM8 3v5m8-5v5M4 11h16',
+ navDesign:'M3 4h18v16H3zM12 4v16m0-8h9',
+ navGuest:'M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 21v-2a7 6 0 0 1 14 0v2',
+ navCamera:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ deskButton:'M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7z',
+ library:'M3 4h18v16H3zM3 17l5-5 4 4 4-6 5 6M8 8h1',
+ openQR:'M4 12v8h16v-8M12 15V3m-5 5 5-5 5 5',
+ navReport:'M4 3v17h17M9 15v-5m5 5V5m5 10V8',
+ navSettings:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zm6 10h4v4h-4z',
+ launch:'M6 4v16l14-8z',createBooth:'M12 5v14M5 12h14',full:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5'
+}
+for(const [id,d] of Object.entries(studioIcons)){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path')
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+ path.setAttribute('d',d);svg.append(path);$(id).prepend(svg)
+}
+let stars=new Set()
+$('galleryMode').onchange=()=>$('cards').classList.toggle('listView',$('galleryMode').value==='list')
+$('thumbSize').onchange=()=>$('cards').style.setProperty('--thumb',$('thumbSize').value+'px')
+on('onlyStars',()=>{
+ $('onlyStars').setAttribute('aria-pressed',String($('onlyStars').getAttribute('aria-pressed')!=='true'))
+ pageIndex=0;return render()
+})
+function operatorReady(){
+ if(guest||busy||restoring||eventWorking||exporting||backupReading||$('studio').disabled)return false
+ if(!$('work').hidden)return true
+ switchView(false);return !$('work').hidden
+}
+for(const [from,to] of Object.entries({navEvents:'manage',activeName:'manage',continueEvent:'manage',navDesign:'design',navGuest:'editBrand',quickPractice:'rehearse',printerLink:'checkButton',storageLink:'checkButton'}))
+ on(from,()=>{if(operatorReady())$(to).click()})
+function cameraSettings(){
+ if(!operatorReady())return
+ $('cameraTools').open=true;$('devices').scrollIntoView({block:'center'});$('devices').focus({preventScroll:true})
+}
+on('navCamera',cameraSettings);on('deviceLink',cameraSettings)
+on('navReport',async()=>{
+ if(guest||busy||exporting||eventWorking||backupReading)return
+ if($('history').hidden)await switchView(true)
+ if(!$('history').hidden)$('analytics').click()
+})
+on('navSettings',()=>$('studioHelp').showModal());on('helpStudio',()=>$('studioHelp').showModal())
+on('closeHelp',()=>$('studioHelp').close())
+$('checkDialog').addEventListener('close',updateHome)
+function skin(){
+ document.body.dataset.skin=$('appearance').value
+ $('accentRow').hidden=$('appearance').value!=='custom'
+ document.body.style.setProperty('--action',$('accentRow').hidden?'#4f46d3':accent($('operatorColor').value))
+}
+function updatePreview(){
+ $('live').style.transform=$('mirrorLive').checked?'scaleX(-1)':'none'
+ $('guides').hidden=!$('frameLive').checked||$('live').hidden;fitGuides()
+}
+function storeDisplay(){
+ skin();updatePreview()
+ try{localStorage.setItem('Cove.display.v1',JSON.stringify([$('appearance').value,$('operatorColor').value,$('mirrorLive').checked,$('frameLive').checked]))}
+ catch{say('Display preferences will last for this tab only.',true)}
+}
+try{
+ const [mode,color,mirror,lines]=JSON.parse(localStorage.getItem('Cove.display.v1')||'[]')
+ if(['light','dark','custom'].includes(mode)&&/^#[a-f0-9]{6}$/i.test(color)){
+  $('appearance').value=mode;$('operatorColor').value=color;$('mirrorLive').checked=!!mirror;$('frameLive').checked=!!lines
+ }
+}catch{}
+skin()
+for(const k of ['appearance','operatorColor','mirrorLive','frameLive'])$(k).oninput=storeDisplay
+let homeGeneration=0
+function updateHome(){
+ if(guest)return
+ const name=$('eventName').value.trim()
+ $('activeName').textContent=name||'Choose event'
+ $('introName').textContent=name||'Ready for a photo?'
+ $('introTag').textContent=name?'CURRENT EVENT':'CAMERA PREVIEW'
+ $('introDetail').textContent=name?$('layout').selectedOptions[0]?.text+'  /  '+$('delay').value+'s countdown':'Connect your camera or add photos to begin.'
+ $('printerLink').textContent=$('checkOutput').value==='digital'?'Digital only':$('paperVerified').checked?'Paper checked':'Printer unchecked'
+ $('deviceLink').textContent=stream?'Camera connected':'Camera off'
+ $('deviceLink').classList.toggle('connected',!!stream)
+ for(const k of ['redoLimit','discardPolicy'])$(k).disabled=busy
+ for(const k of ['navEvents','continueEvent','activeName','navDesign','createBooth','startGuide'])$(k).disabled=busy||!!shots.length||!!clipURL||!!watcher
+ $('quickPractice').disabled=busy||!!shots.length||!!clipURL||!!watcher
+ for(const k of ['mirrorLive','frameLive','navGuest','navCamera','navReport','clientName','eventDate'])$(k).disabled=busy
+}
+async function refreshHome(){
+ if(!db||guest)return
+ const token=++homeGeneration
+ try{
+  const {quota,usage}=await navigator.storage.estimate()
+  if(token===homeGeneration&&Number.isFinite(quota-usage))$('storageLink').textContent=((quota-usage)/1073741824).toFixed(1)+' GB quota free'
+ }catch{}
+ try{
+  const data=await readReport(true,true)
+  if(data.incomplete)throw Error("Index incomplete")
+  if(token!==homeGeneration||guest)return
+  const totals=reportBucket(),latest=new Set()
+  for(const row of data)tally(totals,row)
+  for(const row of data.sort((a,b)=>b.day.localeCompare(a.day)))if(row.photos&&row.name&&latest.size<3)latest.add(row.name)
+  for(const [id,value] of Object.entries({nSessions:totals.unknown?'≥ '+totals.ids.size:totals.ids.size,nPhotos:totals.photos,nPrints:totals.printed,nShares:totals.received}))$(id).textContent=value
+  $('recent').hidden=!latest.size;$('recent').replaceChildren('Recent galleries')
+  for(const name of latest){
+   const button=document.createElement('button');button.textContent=name
+   button.onclick=()=>run(()=>{if(guest||busy)return;clearGalleryFilters();$('search').value=name;$('matchEvent').value='exact';return switchView(true)})
+   $('recent').append(button)
+  }
+ }catch{for(const id of ['nSessions','nPhotos','nPrints','nShares'])$(id).textContent='—'}
+}
+on('refreshStats',refreshHome)
+const collections=[
+ ['Modern Minimalist','#4948ae','plain','modern'],['Elegant Wedding','#753d54','rings','classic'],
+ ['Luxury Black and Gold','#61490e','gold','classic'],['Corporate','#164572','plain','modern'],
+ ['Birthday Celebration','#9d274e','rings','modern'],['Retro Film','#774128','plain','classic'],
+ ['Pastel','#715789','pastel','classic'],['Graduation','#243953','rings','modern'],
+ ['Christmas','#165344','rings','classic'],['Neon Party','#752891','neon','modern'],
+ ['Clean White','#334155','white','modern'],['Dark Professional','#18181b','plain','modern']
+]
+$('starter').add(new Option('Keep current style',''))
+collections.forEach(([label],i)=>{for(const k of ['starter','guideTheme'])$(k).add(new Option(label,String(i)))})
+$('starter').onchange=()=>{
+ if(!$('starter').value)return
+ const [,color,style,font]=collections[$('starter').value]
+ $('brandIdle').value='cover';$('brandColor').value=color;$('screenStyle').value=style;$('screenFont').value=font
+ previewBrand()
+}
+const guideTitles=['Event information','Booth experience','Select template','Customize branding','Camera and printer','Test and launch']
+let guideIndex=0
+function previewGuide(){
+ const [w,h,slots]=presets[$('guideLayout').value],paper=$('layoutMini')
+ paper.replaceChildren();paper.style.aspectRatio=w+'/'+h
+ for(const [n,x,y,a,b] of slots){
+  const slot=document.createElement('span')
+  Object.assign(slot.style,{left:x/w*100+'%',top:y/h*100+'%',width:a/w*100+'%',height:b/h*100+'%'})
+  slot.textContent=n;paper.append(slot)
+ }
+ $('guideSize').textContent=w+' × '+h+' pixels at 300 dpi'
+ const [,color,style,font]=collections[$('guideTheme').value],el=$('guidePoster')
+ el.dataset.background=style
+ el.textContent=$('guideWelcome').value.trim()||$('guideName').value.trim()
+ el.style.backgroundColor=color;el.style.backgroundImage=backgrounds[style];el.style.fontFamily=font==='classic'?'Georgia,serif':'inherit'
+}
+function guidePage(i){
+ guideIndex=i;$('guideStep').textContent='Step '+(i+1)+' of 6';$('guideHeading').textContent=guideTitles[i]
+ Array.from($('guidePages').children).forEach((el,j)=>el.hidden=i!==j)
+ $('guideBack').hidden=!i;$('guideNext').textContent=i===5?'Save and check':'Next'
+ $('guideSummary').textContent=[$('guideName').value,$('guideDate').value,...['guideLayout','guideTheme','guideCamera','guideOutput'].map(k=>$(k).selectedOptions[0]?.text)].filter(Boolean).join(' · ')
+ $('guideProblem').textContent='';previewGuide();$('newGuide').scrollTop=0
+}
+function newGuide(){
+ if(!operatorReady()||shots.length||watcher||clipURL)return
+ $('studioHelp').close()
+ for(const [next,source] of Object.entries({guideLayout:'layout',guideCamera:'devices',guideDelay:'delay',guideEdit:'guestEdits',guideOutput:'checkOutput'}))
+  $(next).replaceChildren(...Array.from($(source).options).filter(o=>o.value!=='custom').map(o=>new Option(o.text,o.value)))
+ $('guideCamera').value=$('devices').value
+ for(const k of ['guideName','guideDate','guideClient','guideWelcome'])$(k).value=''
+ $('guideTheme').value='0';$('guideOutput').value='digital'
+ guidePage(0);$('newGuide').showModal();$('guideName').focus()
+}
+on('createBooth',newGuide);on('startGuide',newGuide)
+on('cancelGuide',()=>$('newGuide').close())
+on('guideBack',()=>guidePage(Math.max(0,guideIndex-1)))
+for(const k of ['guideLayout','guideTheme','guideWelcome'])$(k).oninput=previewGuide
+on('guideNext',async()=>{
+ if(!$('guideName').value.trim()||!$('guideDate').validity.valid){$('guideProblem').textContent='Enter an event name and check the date.';return}
+ if(guideIndex<5)return guidePage(guideIndex+1)
+ const [,color,Style,Font]=collections[$('guideTheme').value]
+ const p=validateSetup({discardPolicy:'confirm',eventName:$('guideName').value.trim(),eventDate:$('guideDate').value,clientName:$('guideClient').value.trim(),
+ delay:$('guideDelay').value,layout:$('guideLayout').value,guestEdits:$('guideEdit').value,caption:'',look:'none',welcome:$('guideWelcome').value.trim(),
+ branding:JSON.stringify({name:'',color,idle:'cover',logo:'',Style,Font})})
+ $('newGuide').inert=true
+ try{
+  await createSetup(p)
+  if($('devices').value!==$('guideCamera').value)disconnect()
+  $('devices').value=$('guideCamera').value
+  for(const k of fields)$(k).value=p[k]
+  $('checkOutput').value=$('guideOutput').value
+  draw();$('newGuide').close();await openGuide()
+ }catch(e){$('guideProblem').textContent=e.name==='ConstraintError'?'Name already in use. Go back and choose another.':'Could not save. Check local storage.'}
+ finally{$('newGuide').inert=false}
+})
+function fitGuides(){
+ const v=$('live'),ratio=v.videoWidth/v.videoHeight
+ if(!ratio||$('guides').hidden)return
+ const w=Math.min(v.clientWidth,v.clientHeight*ratio)
+ $('guides').style.width=w+'px';$('guides').style.height=w/ratio+'px'
+}
+new ResizeObserver(fitGuides).observe($('live'))
+$('live').addEventListener('resize',fitGuides)
+
 startBooth()
 </script></html>

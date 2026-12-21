@@ -24,7 +24,7 @@ textarea{width:100%;resize:vertical;margin-top:4px}button{cursor:pointer;font-we
 #counts{font-weight:700}
 #compareError{color:#913807}
 </style>
-<main><header><small>COVE BOOTH &nbsp; / &nbsp; 0.45.0-eng.1</small>
+<main><header><small>COVE BOOTH &nbsp; / &nbsp; 0.46.0-eng.1</small>
 <h1>Windows field checks</h1><p>Record one test environment per report. Use an isolated Windows account, disposable photos and a test printer. Enter what you observed and a local evidence reference. Keep names, credentials and private images out of notes.</p></header>
 <section><div class="row"><label>Target <select id="target"><option value="">Choose Windows</option><option>Windows 10 x64</option><option>Windows 11 x64</option></select></label>
 <label>Test setup <input id="setup" maxlength="160" placeholder="Build, browser, device models"></label></div>
@@ -52,11 +52,11 @@ textarea{width:100%;resize:vertical;margin-top:4px}button{cursor:pointer;font-we
 <div id="tasks"></div></main>
 <script>
 'use strict'
-const $=id=>document.getElementById(id),build='0.45.0-eng.1',states=['Pending','Pass','Fail','Blocked']
+const $=id=>document.getElementById(id),build='0.46.0-eng.1',states=['Pending','Pass','Fail','Blocked']
 const checks=[
  ['W1a','Launch and restart','Verify SHA256SUMS.txt. Open Cove.exe in an extracted folder and confirm the browser loads the adjacent HTML. Import Sample.json in Gallery. Restart in the same profile and confirm three prints.'],
  ['W1b','Per-user installation','In a disposable Windows account run Install.ps1 where permitted. Open the shortcut twice. Record launch results and the Setup check report filename.'],
- ['W2a','Upgrade and rollback','In a separate copy, back up a test event, use CoveSetup.exe to upgrade the original 0.44.0 installation at the same path and compare counts. Run Rollback.cmd and compare again. Record build IDs.'],
+ ['W2a','Upgrade and rollback','In a separate copy, back up a test event, use CoveSetup.exe to upgrade the original 0.45.0 installation at the same path and compare counts. Run Rollback.cmd and compare again. Record build IDs.'],
  ['W2b','Interrupted update and removal','On a disposable VM snapshot, interrupt a staged update before replacement. Verify recovery from the saved copy. Remove the shortcut using Install.ps1 -Remove and verify user records after reinstall.'],
  ['H1a','Camera and guest session','Connect a test camera. Load Camotes-Guest.json. Check the three cues and timing, verify an unmirrored saved photo and record the camera model.'],
  ['H1b','Camera interruption','Disconnect during the second pose. Verify the unsaved set clears. Reconnect and finish once. Test the optional WIA helper separately if the driver advertises Take Picture.'],

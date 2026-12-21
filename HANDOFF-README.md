@@ -1,5 +1,11 @@
 # Cove Booth · authoritative project status
 
+21 December 2026 • 0.46.0 engineering preview • Studio redesign
+
+See [issue #1](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1) for current CI results and [the interface review](REDESIGN.md) for remaining work. Baseline 0.45.0 passed 53 public suites. This change adds six-step setup, navigation, guest viewport sizing, local display preferences, welcome design tools, review rules and favorites. Home uses summary data only. The installer accepts the exact 0.45.0 predecessor. Back up and exit guest mode before updating. Keep staff present and use test data. All 38 field cases remain open.
+
+## Earlier checkpoints
+
 [Track progress in issue #1](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1). Build 8d58b14 passed Windows and Linux in [run 50695484259](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/actions/runs/50695484259). All 49 public suites passed with 1,197 checks. Licensed reference cases are excluded.
 
 21 December 2026 • v0.42.0-eng.1 • Gallery recovery

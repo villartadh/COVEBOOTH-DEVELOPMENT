@@ -84,3 +84,7 @@ Profiles use manual RGB gains and geometric adjustments. They do not generate IC
 ## Offline delivery limits
 
 The queue tracks operator actions. Cove cannot verify browser download completion, whether a recipient opened a file, or whether a URL belongs to the displayed photo. Delivery requires a manual handoff. The standalone page contains the photo and may be blocked by some mail clients. Use the JPEG if needed. No automatic upload, email, SMS, link expiration or hosted revocation is configured.
+
+## Studio preview
+
+[Redesign checklist](REDESIGN.md) lists limitations. Guided setup saves a named configuration. Device and output choices apply to the current check. Favorite flags and archived state are local. Older versions may show archived events or reject newer background styles.

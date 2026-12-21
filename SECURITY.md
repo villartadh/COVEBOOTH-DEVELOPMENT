@@ -39,3 +39,5 @@ The monitor uses the supervised guest PIN and keeps the reload guard in place. I
 ## Short breaks
 
 Pause requires the authenticated live monitor. The break screen releases the camera and hides the current guest view. Draft photos and answers remain in memory. Resume and Studio exit each require the operator PIN. End the session before leaving a station unattended. Do not transfer an unfinished round to another guest.
+
+Client details and dates may accompany setup and event exports. Keep exports private. Favorites, display preferences and archive flags are local. Guest-facing action failures use a short recovery message.

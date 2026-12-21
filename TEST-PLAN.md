@@ -119,3 +119,7 @@ Run python restore_crash_test.py on an isolated test system with Playwright Chro
 ## 0.45.0 guest guard
 
 Run profile_guard_test.py with disposable persistent Chromium storage. Verify live peer shielding, cold-tab database deferral, simulated tab marker inheritance, active session ownership, invalid PIN handling, cold browser recovery, authorized cleanup and rollback after storage denial. Repeat manually on the actual Windows booth profile. Browser restart evidence does not establish OS kiosk isolation or survival of a power failure.
+
+## Studio 0.46.0
+
+Run python studio_test.py for the six-step wizard, reversible archive, client exclusion, placement redo, 12 presets, local favorites, retake cap and 84 simulated display cases. Manually repeat on physical devices. Confirm printer and paper separately.

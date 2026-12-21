@@ -1,3 +1,13 @@
+# Set up your booth
+
+1. Select **New event**. Enter a unique name. Client and date are optional. Choose countdown, guest adjustments, print layout and welcome style. Use **Digital only** for practice.
+2. Select **Save and check**. Connect the camera, review storage and rehearse. Set a PIN and keep it available. The lock icon opens the PIN prompt. Rehearsal does not save photos or survey answers.
+3. For a saved setup, choose **Continue event**, select the setup and press **Load**. Archive hides a setup from the normal list. Select **Show archived setups only** to restore it. Editing or removing a setup leaves saved prints intact.
+4. **Guest Experience** opens branding. Set **Between sessions** to **Welcome screen** for placement tools. Drag the heading or start button. The grid is a design aid. Select **Apply branding**. Session screens, Guest choices, review rules and spoken cues are in the Studio column. A full retake and a single replacement each count once. A discarded or completed round resets the budget.
+5. Choose **Events → Replace settings** to update the selected setup. **Save settings** separately saves startup settings. Appearance, preview mirroring and framing guides are remembered in the browser profile.
+6. Open **Printing** for calibration, test output and print logs. **Launch Booth** runs the guided checks. Verify the paper on site. Keep an operator present for guest sessions.
+7. Home totals cover all local events. Refresh after changes. Each saved composition counts once. Sessions count distinct known session IDs. A dash indicates unavailable totals. Open Gallery to build missing summaries. Received shares and printed copies require recorded confirmation. Browser quota is an estimate. Check physical free space separately.
+
 # Run a test event
 
 1. Extract the folder. Open Cove.html in a normal Edge or Chrome profile and keep the same folder and browser for later sessions.
@@ -88,11 +98,11 @@ In Studio, start with an empty session and a connected camera. Choose Boomerang 
 
 ## Print desk and copy limits
 
-1. Use a distinct event name for each booking. Select Print log to set limits before capture, or choose Print on a finished sheet or Gallery item. If several events have existing logs, choose the right one.
+1. Use a distinct event name for each booking. Select Printing to set limits before capture, or choose Print on a finished sheet or Gallery item. If several events have existing logs, choose the right one.
 2. Set Event limit and Session limit, then Save limits. Zero means unlimited. A Studio session keeps its allowance across retakes, saves and Gallery reprints. Start over begins a new session. Reusing an event name reuses the event allowance in this browser profile.
 3. Request 1–10 sheets. Select Open print dialog. In the browser use all pages, one copy, portrait 4 × 6 paper, actual size, and no headers or footers. Each requested sheet is already a separate page. Landscape images rotate onto portrait stock. Verify your printer type, paper and margin settings.
 4. Check the physical output. Enter the number that actually printed and choose Confirm output. If no sheets came out, select None printed. If you are uncertain, leave it pending until you can check. Avoid retrying a job that might already be in the printer queue.
-5. Open Print log after a restart to settle pending requests. Export CSV for a record of that event. Corrections to confirmed counts are not available. Back up all excludes the log. Event archive includes the matching log.
+5. Open Printing after a restart to settle pending requests. Export CSV for a record of that event. Corrections to confirmed counts are not available. Back up all excludes the log. Event archive includes the matching log.
 
 Example — an event limit of 20 with 16 confirmed and 3 pending leaves one sheet available. If only one of the pending sheets printed, confirming one makes three sheets available.
 
@@ -134,7 +144,7 @@ For a QR code, use QR link or Share. Paste the HTTPS address of an album or phot
 1. Save at least one finished print. Save your layout in Event setups with the same name if you want editable artwork. Close other editing tabs and reconcile printed sheets first.
 2. Open **Gallery → Event archive**. Choose the event and select **Download event**. The selector combines names that differ only in case, outer whitespace or equivalent Unicode spelling. It ignores the gallery search field. Similar longer names stay separate.
 3. Pick **Check or restore event** and select the downloaded JSON. Check the date, print count, setup and pending requests. **Close without restoring** performs a read-only check. Store a second copy privately.
-4. In an empty destination profile, open the same file through **Check or restore event**. Click **Restore event** once. Check Gallery, Event setups and Print log. Restore sends no jobs to the printer. Investigate any pending requests on the original machine before settling them.
+4. In an empty destination profile, open the same file through **Check or restore event**. Click **Restore event** once. Check Gallery, Event setups and Printing. Restore sends no jobs to the printer. Investigate any pending requests on the original machine before settling them.
 5. If Cove reports a conflict, preserve the destination and use a clean profile. A missing setup means only finished prints and any saved log can be recovered. After storage exhaustion, free unrelated space or move to a clean profile and retry. Keep the source until you verify recovery.
 
 
@@ -223,7 +233,7 @@ Use **Operator** to exit guest mode and reconcile requests in Studio. Exiting di
 
 ## Launch an event
 
-1. In Studio, choose **Launch event**. Enter a name or choose **Event setups** and open a saved configuration. Confirm the layout and pose count. Changes apply to Studio immediately. Closing the guide keeps those changes in the current session.
+1. In Studio, choose **Launch Booth**. Enter a name or choose **Event setups** and open a saved configuration. Confirm the layout and pose count. Changes apply to Studio immediately. Closing the guide keeps those changes in the current session.
 2. Choose **Connect camera**. If permission is denied, allow camera access and try again. Close the guide to change the device in Studio.
 3. Choose the output and set your storage target. For printing, inspect the test sheet before confirming. Choose **Run again** after any changes. Review the individual results below the actions.
 4. Optionally choose **Rehearse** and set a temporary PIN. Use **Operator** and that PIN to return to the guide. Check the completed round count, reconnect the camera and verify the output again.
@@ -244,7 +254,7 @@ The output selector configures the readiness check only. The guided path require
 
 
 
-Rehearsal is local to the current tab. It leaves existing event records in place. Other tabs continue operating independently. Test paper output separately in Print log. Rehearsal does not send print jobs or deliveries.
+Rehearsal is local to the current tab. It leaves existing event records in place. Other tabs continue operating independently. Test paper output separately in Printing. Rehearsal does not send print jobs or deliveries.
 
 ## Run a setup check
 
@@ -252,7 +262,7 @@ Choose **Setup check** before an event. The local test writes, reads and removes
 
 1. Select Browser printing, Windows print helper or Digital only. This choice configures the check for this tab. It does not change how the print desk sends jobs.
 2. Set a target in MiB. The starting 512 MiB is an example. Estimate how many finished files you will keep, multiply by a representative file size and allow extra space for video and backups. The browser estimate can differ from available disk space. Check the actual drive in Windows too.
-3. For paper output, use Print log to review earlier requests and print a test sheet. Confirm the intended device, size, alignment and color. Check the confirmation box only after inspecting the paper. Changing the route or reopening the check clears confirmation.
+3. For paper output, use Printing to review earlier requests and print a test sheet. Confirm the intended device, size, alignment and color. Check the confirmation box only after inspecting the paper. Changing the route or reopening the check clears confirmation.
 4. Choose Run again. Read the top status for the whole check. The guest setup heading covers basic checks only. Digital only skips the printer checks. The camera check requires a live Studio preview, so a folder-only setup may still show a warning.
 5. Choose Save report to check again and download the latest results. A warning does not prevent exporting the report or using Studio.
 
@@ -263,7 +273,7 @@ Review any warnings. Save report downloads Cove-check.json with the build, UTC t
 ## Match Windows receipts with pending print requests
 
 1. Use CovePrint.exe from this release. Keep each .coveprint file in a private, writable folder. After confirmation the helper reserves a file named Cove-REQUEST-ID.covequeue in the same folder. It writes the queue number, UTC time, sheet count and request ID after successful submission.
-2. In **Print log**, select the correct event. Choose **Link receipts** and select up to 100 .covequeue files from that event. Identical receipts are safe to import again. A conflicting or invalid entry rejects the entire batch. Check the event and select the correct files.
+2. In **Printing**, select the correct event. Choose **Link receipts** and select up to 100 .covequeue files from that event. Identical receipts are safe to import again. A conflicting or invalid entry rejects the entire batch. Check the event and select the correct files.
 3. Filter by **Pending output**, **Awaiting receipt**, **Receipt linked** or **Settled**. Enter a queue number or part of a request ID. Press Enter to focus the first matching pending quantity. Check the request and timestamp because Windows can reuse queue numbers.
 4. Check the queue and the paper. Enter only the sheets delivered. Press Tab and Enter to confirm. For no output, first check that no sheets can still print. When unsure, leave the request pending. **Queue CSV** lists all Windows requests for this event. **Export CSV** keeps the original all-route format.
 
@@ -482,7 +492,7 @@ Choose **Manual** where offered to enter a focus distance or exposure time. Appl
 
 ## Calibrate a printer and paper combination
 
-1. Enter an event name. Open **Print log → Printer profiles**. You can also open profiles from the print desk for a finished photo.
+1. Enter an event name. Open **Printing → Printer profiles**. You can also open profiles from the print desk for a finished photo.
 2. Choose **Reset** and **Calibration PDF**, or open Cove-Calibration-4x6.pdf. Print a single 4 × 6 inch portrait sheet at actual size. Turn off automatic fitting and borderless expansion where possible. Select the intended printer and media in the driver.
 3. Measure between the centers of the two end ticks. If the result differs from 50 mm, check driver scaling before changing the profile. Inspect the 1, 3 and 5 mm borders and all four corner marks.
 4. Adjust the inset to keep the picture inside the printable area. For example, 2 mm inset leaves 2 mm on each side and 3 mm at the top and bottom. Positive X moves right and positive Y moves down. Use negative values to reverse direction. Adjustments follow the portrait paper after rotation.

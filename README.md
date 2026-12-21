@@ -1,4 +1,8 @@
-# Cove Booth 0.45.0 · engineering preview
+# Cove Booth 0.46.0 · engineering preview
+
+[Interface checklist and before-and-after screenshots](REDESIGN.md)
+
+Choose **New event** to configure a booth in six steps. Use **Launch Booth** for preflight and rehearsal. Dashboard activity covers the local collection. The printer indicator describes operator checks only.
 
 [Live milestones and remaining work](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1)
 
@@ -50,11 +54,11 @@ For events larger than the standard JSON backup, choose Gallery → Event archiv
 
 Use Camotes-Guest.json for a three-pose guest demonstration. The operator guide covers timing, themes, supervised review and the local setup check. Run python guest_setup_test.py for synthetic acceptance and python guest_demo.py to regenerate and reimport the demo.
 
-CovePrint reserves a local receipt beside each job. Import it in Print log and confirm physical output separately. Use Windows-Checks.html for guided manual acceptance. Run python queue_test.py and python field_test.py for portable serializer, browser integration and manual worksheet checks.
+CovePrint reserves a local receipt beside each job. Import it in Printing and confirm physical output separately. Use Windows-Checks.html for guided manual acceptance. Run python queue_test.py and python field_test.py for portable serializer, browser integration and manual worksheet checks.
 
 ## Native setup and accessibility
 
-With Zig 0.13.0 on Linux, run `sh build_setup.sh` to export the original 0.44.0 fixture, test the shared setup code and cross-build CoveSetup.exe. Set ZIG to an absolute compiler path if needed. Keep Cove.html in LF format. Running the installer and running the portable launcher use different locations.
+With Zig 0.13.0 on Linux, run `sh build_setup.sh` to export the original 0.45.0 fixture, test the shared setup code and cross-build CoveSetup.exe. Set ZIG to an absolute compiler path if needed. Keep Cove.html in LF format. Running the installer and running the portable launcher use different locations.
 
 Install axe-core@4.10.3 alongside jsqr@1.4.0 as test dependencies and run `python accessibility_test.py`. The engine runs only in the test page.
 
@@ -120,7 +124,7 @@ See CAMERA-GUIDE.md for live capture and DSLR options. Run `python camera_contro
 
 ## Manual print calibration
 
-Open Print log with an event name and choose Printer profiles. Start with Cove-Calibration-4x6.pdf at actual size. A saved profile lives in the local browser. Apply it inside the print desk for each photo. Run `python print_profile_test.py` to generate the neutral reference PDF and exercise the print routes.
+Open Printing with an event name and choose Printer profiles. Start with Cove-Calibration-4x6.pdf at actual size. A saved profile lives in the local browser. Apply it inside the print desk for each photo. Run `python print_profile_test.py` to generate the neutral reference PDF and exercise the print routes.
 
 ## Offline delivery
 
@@ -134,7 +138,7 @@ Use Setup check to review the live camera, storage target and output before an e
 
 To practice with the current Studio setup, connect the camera and choose Rehearse. Finish a round to discard photos and answers. Use Operator and the temporary PIN to return to Studio. Run python rehearsal_test.py with the browser and accessibility test dependencies.
 
-Choose Launch event in Studio to load an event, connect a camera, review checks, rehearse or start live guest mode. The direct Studio tools remain available. Run python launch_test.py with the same Chromium and axe-core setup as rehearsal_test.py.
+Choose Launch Booth in Studio to load an event, connect a camera, review checks, rehearse or start live guest mode. The direct Studio tools remain available. Run python launch_test.py with the same Chromium and axe-core setup as rehearsal_test.py.
 
 In live guest mode, select Event totals and enter the operator PIN for a read-only current-event summary. Run python monitor_test.py with the same browser dependencies as launch_test.py.
 
@@ -142,13 +146,13 @@ In live guest mode, open Event totals with the operator PIN and choose Pause boo
 
 ## Release validation
 
-Read Cove-0.45.0-Windows-Field-Guide.md before field testing. Clone this repository and install the dependencies above. Run python regression.py for automatic test discovery. The default is sequential. The local audit used python regression.py --jobs 4. Run python release_smoke.py for additional media compatibility checks and python release_check.py --evidence for package and evidence verification. The optional --compare-head flag checks Windows executables against the current commit while excluding the COFF timestamp.
+Read Cove-0.46.0-Windows-Field-Guide.md before field testing. Clone this repository and install the dependencies above. Run python regression.py for automatic test discovery. The default is sequential. The local audit used python regression.py --jobs 4. Run python release_smoke.py for additional media compatibility checks and python release_check.py --evidence for package and evidence verification. The optional --compare-head flag checks Windows executables against the current commit while excluding the COFF timestamp.
 
 Build the diagnostic executable last with sh build_diagnostics.sh and Zig 0.13.0. It includes fingerprints of the launcher, setup, two helpers, Cove.html and Windows-Checks.html. Rebuild it after any of those six files changes. For the serializer test set COVE_FIXTURE_DIR to a new empty temporary directory before building and run python verify_probe.py with the same environment. Windows CI uses windows_diagnostics_test.ps1 to check an intact staged copy and a missing worksheet.
 
 ### Running checks without Git history
 
-The compatibility suites and installer build read eleven compressed HTML releases from
+The compatibility suites and installer build read twelve compressed HTML releases from
 `ci-fixtures`. The filenames identify the original engineering tags. The helper
 `ci_fixture.py` checks the uncompressed SHA-256 before returning any bytes.
 Keep these files with the project when exporting a source snapshot. A shallow
