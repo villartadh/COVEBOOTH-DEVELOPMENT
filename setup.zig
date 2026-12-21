@@ -3,9 +3,9 @@ const mem = std.mem;
 const Dir = std.fs.Dir;
 const alloc = std.heap.page_allocator;
 const current = @embedFile("Cove.html");
-const previous = "a7deee740d96db60facd119dd8775694a0af2b1f17fdc4a73fec8a7d9a067ecd";
+const previous = "b99508ff95ea508f97aac4fab575fd3d9f8a9ebeaeddd6586d3d6d401c56a3fc";
 const target = "Cove.html";
-const recovery = "Cove-0.41.0.recovery.html";
+const recovery = "Cove-0.42.0.recovery.html";
 const Action = enum { install, rollback };
 const Result = enum { installed, upgraded, restored, unchanged };
 
@@ -75,7 +75,7 @@ extern "user32" fn MessageBoxW(?*anyopaque, [*:0]const u16, [*:0]const u16, u32)
 fn message(txt: []const u8, flags: u32) i32 {
     const w = std.unicode.utf8ToUtf16LeAllocZ(alloc, txt) catch return 0;
     defer alloc.free(w);
-    return MessageBoxW(null, w, wide("Cove Booth 0.42.0 | Engineering preview"), flags);
+    return MessageBoxW(null, w, wide("Cove Booth 0.43.0 | Engineering preview"), flags);
 }
 fn run(action: Action) !void {
     const root = try std.process.getEnvVarOwned(alloc, "LOCALAPPDATA");
@@ -87,10 +87,10 @@ fn run(action: Action) !void {
     defer d.close();
     const result = try apply(d, action, false);
     const msg = try std.fmt.allocPrint(alloc, "{s}\n\nOpen this file in the same browser profile:\n{s}\\CoveBooth\\Cove.html\n\nHelpers remain in the extracted folder.", .{ switch (result) {
-        .installed => "Installed Cove Booth 0.42.0.",
-        .upgraded => "Updated to 0.42.0 and saved the verified 0.41.0 copy.",
-        .restored => "Restored 0.41.0. Browser data was left in place.",
-        .unchanged => "Version 0.42.0 is already installed.",
+        .installed => "Installed Cove Booth 0.43.0.",
+        .upgraded => "Updated to 0.43.0 and saved the verified 0.42.0 copy.",
+        .restored => "Restored 0.42.0. Browser data was left in place.",
+        .unchanged => "Version 0.43.0 is already installed.",
     }, root });
     defer alloc.free(msg);
     _ = message(msg, 64);
@@ -125,11 +125,11 @@ pub fn main() u8 {
     }
     if (args.len > 2 or (args.len == 2 and !mem.eql(u8, args[1], "--rollback"))) return 2;
     const action: Action = if (args.len == 2) .rollback else .install;
-    if (message(if (action == .install) "Install or update Cove.html in your local CoveBooth folder? Only the original 0.41.0 build can be upgraded.\n\nExport your backups and close all booth tabs first." else "Restore the saved 0.41.0 application file? Browser data will stay in place. Back up and close all booth tabs first.", 0x124) != 6) return 0;
+    if (message(if (action == .install) "Install or update Cove.html in your local CoveBooth folder? Only the original 0.42.0 build can be upgraded.\n\nExport your backups and close all booth tabs first." else "Restore the saved 0.42.0 application file? Browser data will stay in place. Back up and close all booth tabs first.", 0x124) != 6) return 0;
     run(action) catch |e| {
         const hint: []const u8 = switch (e) {
             error.UnrecognizedInstallation, error.CurrentBuildRequired => "The installed file is a different build. Keep it and verify its version before trying again.",
-            error.InvalidRecovery, error.RecoveryConflict, error.FileNotFound => "Check that the original 0.41.0 installation and recovery copy are available. Preserve existing files.",
+            error.InvalidRecovery, error.RecoveryConflict, error.FileNotFound => "Check that the original 0.42.0 installation and recovery copy are available. Preserve existing files.",
             error.WouldBlock => "Close the other setup window before retrying.",
             else => "Check free space, permissions and installed files before retrying. Keep all backups.",
         };

@@ -466,7 +466,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
 <small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Preview is mirrored. Output is unmirrored.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -7034,58 +7034,156 @@ on('backup',async()=>{
   download('Cove-backup.json',new Blob(chunks,{type:'application/json'}))
  }finally{backingUp=false;$('backup').disabled=false}
 })
-async function readPrintBackup(f){
- check(f.size<=150000000,'Backup exceeds 150 MB')
- const data=JSON.parse(await f.text())
- check(data?.version===1&&Array.isArray(data.prints)&&data.prints.length&&data.prints.length<=5000,'Invalid backup')
- await verifyPrints(data.prints)
- return data.prints
+// Standard v1 exports contain an array of objects. Scan only for object
+// boundaries. JSON.parse still validates every complete record.
+async function* backupRows(file,progress){
+ check(file.size<=150000000,'Backup exceeds 150 MB')
+ const chunk=262144
+ const decoder=new TextDecoder('utf-8',{fatal:true})
+ let depth=0,quoted=false,escaped=false,phase='first',pieces=[]
+ for(let offset=0;offset<file.size;offset+=chunk){
+  progress(offset)
+  const text=decoder.decode(await file.slice(offset,offset+chunk).arrayBuffer(),{stream:offset+chunk<file.size})
+  let start=0
+  if(!offset){
+   const header=/^\s*\{\s*"version"\s*:\s*1\s*,\s*"prints"\s*:\s*\[/.exec(text)
+   if(!header){
+    // Older hand-formatted JSON may have reordered properties.
+    const data=JSON.parse(await file.text())
+    check(data?.version===1&&Array.isArray(data.prints),'Invalid backup')
+    yield* data.prints
+    return
+   }
+   start=header[0].length
+  }
+  for(let i=start;i<text.length;i++){
+   const c=text[i]
+   if(!depth){
+    if(c===' '||c==='\n'||c==='\r'||c==='\t')continue
+    if(phase==='separator'&&c===','){phase='next';continue}
+    if(phase==='separator'&&c===']'){phase='end';continue}
+    if(phase==='end'&&c==='}'){phase='done';continue}
+    check((phase==='first'||phase==='next')&&c==='{','Invalid backup')
+    start=i;depth=1;continue
+   }
+   if(quoted){
+    if(escaped)escaped=false
+    else if(c==='\\')escaped=true
+    else if(c==='"')quoted=false
+   }else if(c==='"')quoted=true
+   else if(c==='{')depth++
+   else if(c==='}'){
+    depth--
+    if(depth)continue
+    pieces.push(text.slice(start,i+1))
+    const row=JSON.parse(pieces.join(''))
+    pieces=[];phase='separator'
+    yield row
+   }
+  }
+  if(depth)pieces.push(text.slice(start))
+ }
+ check(phase==='done','Invalid or incomplete backup')
 }
-on('checkBackup',()=>$('checkFile').click())
-select('checkFile',async ([f])=>{
- const panel=$('backupInfo')
- $('checkBackup').disabled=true;panel.hidden=false;panel.textContent='Checking backup photos…'
- try{
-  const prints=await readPrintBackup(f)
-  let existing=0,changed=0
-  await archiveTransaction('readonly',(s,o,guard)=>{
-   let i=0
-   const next=()=>{
-    if(i===prints.length)return
-    const row=prints[i++],q=s.get(row.id)
-    q.onsuccess=guard(()=>{
-     if(q.result){
-      existing++
-      if(q.result.image!==row.image||!sameCard(q.result,cardOf(row)))changed++
-     }
-     next()
-    })
+// A dedicated worker can synchronously read one validated Blob at a time
+// inside IndexedDB callbacks without yielding the transaction or blocking UI.
+function mergeWorker(){
+ self.onmessage=({data})=>{
+  const reader=new FileReaderSync()
+  const req=indexedDB.open('CoveBooth',1)
+  const fail=()=>postMessage({error:'Restore failed. Nothing imported. Check available storage.'})
+  req.onupgradeneeded=()=>req.transaction.abort()
+  req.onerror=fail
+  req.onsuccess=()=>{
+   const db=req.result,t=db.transaction(['prints','options'],'readwrite')
+   const prints=t.objectStore('prints'),options=t.objectStore('options')
+   let i=0,added=0
+   t.oncomplete=()=>{db.close();postMessage({added})}
+   t.onabort=()=>{db.close();fail()}
+   function next(){
+    if(i===data.length)return
+    const {id,blob}=data[i++],q=prints.getKey(id)
+    q.onsuccess=()=>{
+     try{
+      if(q.result===undefined){
+       const row=JSON.parse(reader.readAsText(blob))
+       if(row.id!==id)throw Error('Invalid record')
+       insertPrint(prints,options,row)
+       added++
+      }
+      next()
+     }catch{t.abort()}
+    }
    }
    next()
+  }
+ }
+}
+async function mergeValidated(rows){
+ const code='const catalogKey='+catalogKey.toString()+';\n'+cardOf.toString()+'\n'+insertPrint.toString()+'\n('+mergeWorker.toString()+')()'
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+ let worker
+ try{
+  worker=new Worker(url)
+  return await new Promise((resolve,reject)=>{
+   worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.added)
+   worker.onerror=worker.onmessageerror=()=>reject(Error('Restore worker unavailable. Check the gallery before retrying.'))
+   worker.postMessage(rows)
   })
-  const names=new Set(prints.map(r=>eventKey(r.prefs.eventName)))
-  panel.textContent='Photos checked • '+prints.length+' · Events • '+names.size+'. Restore would add '+(prints.length-existing)+' and skip '+existing+' existing IDs. '+(changed?changed+' existing IDs differ in photo, date, event or layout. Review before restoring. ':'')+'Nothing was imported.'
- }catch(e){panel.textContent='Backup check failed. Nothing was imported. '+(e instanceof SyntaxError?'Invalid JSON.':e.message)}
- finally{$('checkBackup').disabled=false}
-})
-select('archive',async ([f])=>{
- const prints=await readPrintBackup(f)
- $('backupInfo').hidden=true
- let added=0
- await archiveTransaction('readwrite',(s,o,guard)=>{
-  const keys=s.getAllKeys()
-  keys.onsuccess=guard(()=>{
-   const known=new Set(keys.result)
-   for(const r of prints)if(!known.has(r.id)){insertPrint(s,o,r);added++}
-  })
- })
- await gallery();say('Restored '+added+' • skipped '+(prints.length-added)+' existing')
-})
-async function verifyPrints(prints,progress=false){
- const ids=new Set()
+ }finally{worker?.terminate();URL.revokeObjectURL(url)}
+}
+let backupReading=false,stopBackup=false
+on('cancelBackup',()=>{stopBackup=true})
+async function processBackup(file,restore){
+ if(backupReading||eventWorking||exporting)return
+ const panel=$('backupInfo'),cancel=$('cancelBackup')
+ const ids=new Set(),names=new Set(),rows=[]
+ let existing=0,changed=0
+ const progress=()=>check(!stopBackup,'Cancelled. Nothing was imported.')
+ backupReading=true;stopBackup=false
+ $('studio').disabled=$('restore').disabled=$('checkBackup').disabled=true
+ panel.hidden=false;cancel.hidden=false;panel.textContent='Checking backup photos…'
+ try{
+  for await(const row of backupRows(file,progress)){
+   progress()
+   check(ids.size<5000,'Invalid backup')
+   await verifyPrints([row],false,ids)
+   if(restore)rows.push({id:row.id,blob:new Blob([JSON.stringify(row)])})
+   else{
+    names.add(eventKey(row.prefs.eventName))
+    const local=await tx('prints','readonly',s=>s.get(row.id))
+    if(local){
+     existing++
+     if(local.image!==row.image||!sameCard(local,cardOf(row)))changed++
+    }
+   }
+   panel.textContent='Photos checked • '+ids.size
+  }
+  progress();check(ids.size,'Invalid backup')
+  if(restore){
+   cancel.hidden=true;panel.textContent='Saving verified prints. Keep this window open.'
+   const added=await mergeValidated(rows)
+   panel.hidden=true
+   await gallery();say('Restored '+added+' • skipped '+(ids.size-added)+' existing')
+  }else{
+   panel.textContent='Photos checked • '+ids.size+' · Events • '+names.size+'. Restore would add '+(ids.size-existing)+' and skip '+existing+' existing IDs. '+(changed?changed+' existing IDs differ in photo, date, event or layout. Review before restoring. ':'')+'Nothing was imported.'
+  }
+ }catch(e){
+  const message=e instanceof SyntaxError?'Invalid JSON.':e.message
+  panel.textContent=stopBackup?'Cancelled. Nothing was imported.':(restore?'Restore • ':'Backup check failed. Nothing was imported. ')+message
+  if(restore)say(message,true)
+ }finally{
+  backupReading=false;cancel.hidden=true
+  $('studio').disabled=$('restore').disabled=$('checkBackup').disabled=false
+ }
+}
+on('checkBackup',()=>$('checkFile').click())
+select('checkFile',([f])=>processBackup(f,false))
+select('archive',([f])=>processBackup(f,true))
+async function verifyPrints(prints,progress=false,ids=new Set()){
  for(const r of prints){
   if(progress)eventProgress("Checking photo",ids.size+1,prints.length)
-  valid(r.prefs&&{...r.prefs});check(r.session===undefined||typeof r.session==='string'&&/^[0-9a-f-]{36}$/.test(r.session),'Invalid session ID')
+  check(r&&r.prefs,'Invalid backup record');valid({...r.prefs});check(r.session===undefined||typeof r.session==='string'&&/^[0-9a-f-]{36}$/.test(r.session),'Invalid session ID')
   check(/^[a-f0-9-]{36}$/.test(r.id)&&!ids.has(r.id)&&new Date(r.date).toISOString()===r.date&&/^data:image\/jpeg;base64,\/9j\//.test(r.image),'Invalid or repeated record')
   ids.add(r.id);let img=new Image();img.src=r.image;await img.decode()
   check([1200,1800].includes(img.width)&&img.width*img.height===2160000,'Wrong print dimensions')
@@ -7178,7 +7276,7 @@ async function restoreEvent(body){
 let stagedEvent=null,eventWorking=false
 function archiveAction(fn){
  return async()=>{
-  if(eventWorking)return
+  if(eventWorking||backupReading)return
   eventWorking=true
   for(const k of ['packEvent','packLarge','readEvent','commitEvent','discardEvent','archiveName','studio'])$(k).disabled=true
   try{await fn()}catch(e){
@@ -7417,7 +7515,7 @@ async function savePart(session,part,index,button){
  finally{session.working=false;buttons.forEach(b=>b.disabled=false)}
 }
 on('jpegParts',async()=>{
- if(exporting||eventWorking)return
+ if(exporting||eventWorking||backupReading)return
  const list=filtered()
  check(list.length,'No matching prints.')
  check(new Set(list.map(r=>eventKey(r.prefs.eventName))).size===1,'Choose one event before downloading JPEGs.')
@@ -7450,7 +7548,7 @@ on('jpegParts',async()=>{
 })
 
 on('jpegZip',async()=>{
- if(exporting)return
+ if(exporting||backupReading)return
  const list=filtered()
  check(list.length,'No matching prints.')
  check(list.length<=1000,'Over 1,000 JPEGs. Choose Split JPEGs.')
@@ -7495,7 +7593,7 @@ on('prev',()=>{pageIndex--;return render()})
 on('next',()=>{pageIndex++;return render()})
 function switchView(g){
  if(guest||busy)return
- if(eventWorking||exporting)return
+ if(eventWorking||exporting||backupReading)return
  if(g&&clipURL){if(!confirm('Discard the video preview and open Gallery?'))return;resetClip()}
  viewId++;renderId++;pageIndex=0
  $('history').hidden=!g;$('work').hidden=g
@@ -7687,7 +7785,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.42.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.43.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}

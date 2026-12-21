@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
    await switchView(true)
    return [Math.round(performance.now()-start),seen.size,fetches,records.length,document.querySelectorAll('#cards article').length]
   }""")
- load(fixture('v0.41.0-eng.1'))
+ load(fixture('v0.42.0-eng.1'))
  sample=json.loads(Path('Sample.json').read_text())['prints'][0]
  p.evaluate("""async row=>{
   for(let batch=0;batch<11;batch++)await tx('prints','readwrite',s=>{
@@ -45,16 +45,16 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  after=[visit() for _ in range(5)]
  p.evaluate("tx('options','readwrite',s=>s.delete(IDBKeyRange.bound('card/','card/z')))")
  cold=visit()
- print('0.42.0 rebuilding missing summaries',cold)
+ print('0.43.0 rebuilding missing summaries',cold)
  assert cold[1:]==[0,1009,1001,8]
  print('PASS all missing records indexed once plus first page')
  print('Chromium',b.version,'1001 rows, 20 event names, JPEG data URL bytes each',len(sample['image']))
  print('Each row = milliseconds to cards in DOM, unique print cursor values, print gets, summary count, card count')
- print('v0.41.0 first and repeat',before)
- print('v0.42.0 first open with existing summaries',first)
- print('v0.42.0 after reload',after)
+ print('v0.42.0 first and repeat',before)
+ print('v0.43.0 first open with existing summaries',first)
+ print('v0.43.0 after reload',after)
  print('Median repeat ms',statistics.median(r[0] for r in before[1:]),statistics.median(r[0] for r in after))
- assert all(r[1:]==[1001,8,1001,8] for r in [before[0]])
+ assert all(r[1:]==[0,1009,1001,8] for r in [before[0]])
  print('PASS same legacy data and initial catalog population')
  assert all(r[1:]==[0,8,1001,8] for r in before[1:]+[first]+after)
  print('PASS reopened gallery reads only eight full records each visit')

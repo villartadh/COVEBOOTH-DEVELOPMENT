@@ -27,7 +27,7 @@ with sync_playwright() as pw:
   return json.loads(down.value.path().read_text())
  p.select_option('#target','Windows 11 x64');p.fill('#setup','Simulated environment')
  native=dict(kind='CoveWindowsProbe',build=setup['build'],timeMs=int(time.time()*1000),windowsBuild=26100,width=1920,height=1080,dpi=120,defaultPrinterReported=True,files=[True]*6)
- ok('worksheet uses exact predecessor','0.41.0' in p.inner_text('#tasks') and '0.11.0' not in p.inner_text('#tasks'))
+ ok('worksheet uses exact predecessor','0.42.0' in p.inner_text('#tasks') and '0.11.0' not in p.inner_text('#tasks'))
  attach('windowsSource',dict(native,build='old'),'this build')
  ok('old build refused',p.is_hidden('#removeWindows'))
  attach('windowsSource',dict(native,printerName='SECRET'),'summary attached')

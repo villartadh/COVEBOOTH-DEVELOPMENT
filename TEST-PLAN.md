@@ -18,7 +18,7 @@ The public suite uses synthetic fixtures. Licensed reference cases are excluded.
 | P1 | Comparable load | Cold launch, CPU, memory, GPU, disk, gallery scale, render and spool timings |
 | A1 | Access and security | Keyboard-only, screen reader, retention, kiosk escape and update verification |
 
-For old-version continuity, run python upgrade_test.py using the same CHROME setting. It swaps 0.41.0 and the current HTML in one temporary path, compares saved records, then waits for the real 60-second guest review timeout. It does not install Windows software. The fixture is bundled.
+For old-version continuity, run python upgrade_test.py using the same CHROME setting. It swaps 0.42.0 and the current HTML in one temporary path, compares saved records, then waits for the real 60-second guest review timeout. It does not install Windows software. The fixture is bundled.
 
 Run python designer_test.py for editor interaction, setup persistence, invalid data, print rendering and green-screen color probes. The editor width checks use four effective browser viewports. Hardware touch and native scaling remain pending.
 
@@ -97,3 +97,15 @@ Run python pause_test.py. On Windows, verify the camera indicator during a break
 M39 runs all discovered suites from a tagged clone with python regression.py. Use python release_smoke.py and python release_check.py --evidence afterward. A missing licensed fixture is logged as a skip. The hosted workflow runs without private vendor files. Run windows_install_test.ps1 only in a disposable Windows account with no existing Cove shortcut.
 
 M40 adds diagnostics_test.py to automatic discovery. The Windows test must run with the exact packaged files. The browser fixture and native serialization tests cannot substitute for the Windows API calls or physical measurements.
+
+
+## 0.43.0 print backup benchmark
+
+Use an isolated Chromium process for each check and restore. The local fixture contained 156 synthetic 4×6 JPEG records (148,295,184 bytes of compact JSON), using a single sample image padded with JPEG comments and unique IDs. Sample summed browser-process RSS about every 30 ms and subtract the pre-selection baseline. Shared memory can be counted more than once and sampling can miss brief peaks. Each cell is a median of three runs. Times include file selection and validation.
+
+| Operation | 0.42.0 RSS increase | 0.43.0 RSS increase | 0.42.0 time | 0.43.0 time |
+| --- | ---: | ---: | ---: | ---: |
+| Check | 421 MiB | 126 MiB | 0.80 s | 2.34 s |
+| Restore | 442 MiB | 358 MiB | 0.91 s | 3.48 s |
+
+Repeat with representative event photos on Windows. Distinct images, filesystem caching, background processes and browser versions can change results. Run backup_stream_test.py for the automated correctness checks.

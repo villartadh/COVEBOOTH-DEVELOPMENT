@@ -528,3 +528,10 @@ In Gallery, older photos may need indexing. Return to Studio to pause after the 
 1. Select **Check backup** and choose a JSON file from **Back up all**. For an event archive use **Check or restore event** instead.
 2. Review how many records would be added or skipped. Matching IDs are skipped even if the image, date, event or layout differs. This preview checks those fields and decodes photos. It does not compare every preference or verify the source of the backup.
 3. To merge, select **Restore backup** separately and choose the same file. Counts may change if another tab edits the gallery. Keep both copies when conflicts need review. Photo backups exclude survey answers and original captures.
+
+
+### Cancel a backup check or restore
+
+Use **Cancel backup check** while Cove is checking photos. No records are written during validation. Once saving starts, cancellation is unavailable. Keep the window open until the restored and skipped counts appear. Reopen Gallery and check the counts after an interruption. Retrying skips saved IDs. Use the complete folder in a current Edge or Chrome profile that allows local storage and background workers.
+
+The limits remain 150 MB and 5,000 records. Standard Cove exports are checked in chunks. Reordered JSON may require more memory. Large files can take longer to restore. The check is a preview and the gallery can change before the merge.
