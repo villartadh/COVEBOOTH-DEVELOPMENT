@@ -2,6 +2,14 @@
 
 [Track progress in issue #1](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/issues/1). Build 8d58b14 passed Windows and Linux in [run 50695484259](https://github.com/villartadh/COVEBOOTH-DEVELOPMENT/actions/runs/50695484259). All 49 public suites passed with 1,197 checks. Licensed reference cases are excluded.
 
+21 December 2026 • v0.42.0-eng.1 • Gallery recovery
+
+The gallery checkpoints 64 summaries per transaction with four reads in flight. Returning after one committed batch read 129 remaining records from a 193-photo sample. A simulated quota failure preserved access. Check backup validates photos and counts ID collisions without importing. Collections over 5,000 prints are refused before scanning. A valid backup still reads all included images. The exact 0.41.0 HTML is the installer predecessor.
+
+In three local Chromium runs with 1,001 synthetic prints, the median initial indexing times were 508 ms for 0.41.0 and 442 ms for 0.42.0. The newer build ran second in the same profile after removing summaries, so caching may affect the comparison. Hardware validation and memory measurements remain open.
+
+## Prior gallery checkpoint
+
 21 December 2026 • v0.41.0-eng.1 • Gallery delivery
 
 Split JPEGs plans up to 100 photos and 50 MB per part. A synthetic 1,001-photo run produced 11 planned parts. Independent local ZIP checks verified all 1,001 JPEGs. Hosted CI checked the first and last parts. Cancellation, repeat downloads, mixed events and changed photos were tested. The installer targets the exact 0.40.0 predecessor. Verify physical equipment separately. The 38 field checks remain open.

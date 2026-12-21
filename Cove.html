@@ -466,7 +466,7 @@ body:has(#thanksDialog[open]) #live{visibility:hidden}
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
 <small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Preview is mirrored. Output is unmirrored.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -6880,45 +6880,71 @@ function insertPrint(store,options,row){
 function sameCard(row,card){
  return row.id===card.id&&row.date===card.date&&row.prefs.layout===card.prefs.layout&&row.prefs.eventName===card.prefs.eventName
 }
-async function catalog(rebuild=false,readonly=false){
- const summary=[]
- await archiveTransaction(readonly?'readonly':'readwrite',(prints,options,guard)=>{
-  const keys=prints.getAllKeys(),cards=options.getAll(IDBKeyRange.bound('card/','card/\uffff'))
-  cards.onsuccess=guard(()=>{
-   const pending=new Set(keys.result)
-   for(const card of cards.result){
-    if(!pending.has(card.id)){if(!readonly)options.delete(catalogKey(card.id));continue}
-    if(!rebuild){pending.delete(card.id);summary.push(card)}
-   }
-   if(!pending.size)return
-   const accept=row=>{
-    const card=cardOf(row)
-    summary.push(card)
-    if(!readonly)options.put(card,catalogKey(card.id))
-   }
-   if(pending.size>keys.result.length/2){
-    const q=prints.openCursor()
-    q.onsuccess=guard(()=>{const c=q.result;if(c){if(pending.has(c.key))accept(c.value);c.continue()}})
-   }else{
-    const ids=pending.values()
-    const next=()=>{
-     const {done,value}=ids.next();if(done)return
-     const q=prints.get(value)
-     q.onsuccess=guard(()=>{accept(q.result);next()})
+// Commit small batches of disposable summaries. A later visit can reuse completed
+// batches even after closing the tab. Only return a reconciled snapshot.
+const galleryBatch=64
+async function catalog(rebuild=false,readonly=false,active=()=>true){
+ const transient=new Map()
+ for(let pass=0;pass<4;pass++){
+  const summary=[],missing=[]
+  await archiveTransaction(readonly?'readonly':'readwrite',(prints,options,guard)=>{
+   const range=IDBKeyRange.bound('card/','card/\uffff')
+   const ids=prints.getAllKeys(),keys=options.getAllKeys(range),cards=options.getAll(range)
+   cards.onsuccess=guard(()=>{
+    const pending=new Set(ids.result)
+    cards.result.forEach((card,i)=>{
+     const key=keys.result[i]
+     if(!pending.has(card?.id)||key!==catalogKey(card.id)){
+      if(!readonly)options.delete(key)
+      return
+     }
+     if(!rebuild&&card.prefs&&typeof card.prefs.eventName==='string'&&typeof card.date==='string'){
+      summary.push(card);pending.delete(card.id)
+     }
+    })
+    for(const id of pending){
+     if(readonly&&transient.has(id))summary.push(transient.get(id))
+     else missing.push(id)
     }
-    next()
-   }
+   })
   })
- })
- return summary
+  if(!active())return []
+  if(!missing.length)return summary
+  check(pass<3,'Gallery keeps changing. Reopen Gallery after other imports finish.')
+  for(let start=0;start<missing.length;start+=galleryBatch){
+   if(!active())return []
+   const batch=missing.slice(start,start+galleryBatch)
+   await archiveTransaction(readonly?'readonly':'readwrite',(prints,options,guard)=>{
+    let i=0
+    const next=()=>{
+     if(i===batch.length)return
+     const q=prints.get(batch[i++])
+     q.onsuccess=guard(()=>{
+      if(q.result){
+       const card=cardOf(q.result)
+       if(readonly)transient.set(card.id,card)
+       else options.put(card,catalogKey(card.id))
+      }
+      next()
+     })
+    }
+    // Limit concurrent JPEG reads while avoiding one round trip per photo.
+    for(let lane=0;lane<4;lane++)next()
+   })
+   if(!active())return []
+   say('Indexing photos '+(start+batch.length)+' / '+missing.length+' • Return to Studio to pause.')
+  }
+  rebuild=false
+ }
 }
 async function gallery(rebuild=false){
  const id=++viewId
  let summary,limited=false
- try{summary=await catalog(rebuild)}
+ const active=()=>id===viewId&&!$('history').hidden
+ try{summary=await catalog(rebuild,false,active)}
  catch(e){
   if(e.name!=='QuotaExceededError')throw e
-  summary=await catalog(rebuild,true);limited=true
+  summary=await catalog(rebuild,true,active);limited=true
  }
  if(id!==viewId||$('history').hidden)return
  records=summary.sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
@@ -6980,31 +7006,71 @@ async function render(){
   cards.append(el)
  }
 }
+let backingUp=false
 on('backup',async()=>{
+ if(backingUp)return
+ backingUp=true;$('backup').disabled=true
  const chunks=['{"version":1,"prints":[']
- let size=32,n=0,tooLarge=false
- await tx('prints','readonly',s=>{
-  const q=s.openCursor()
-  q.onsuccess=()=>{
-   const c=q.result
-   if(!c)return
-   const piece=new Blob([(n?',':'')+JSON.stringify(c.value)])
-   size+=piece.size
-   if(size>150000000||n>=5000){tooLarge=true;return}
-   chunks.push(piece);n++;c.continue()
-  }
- })
- check(!tooLarge,'Collection exceeds the restore limits. Export individual JPG files.')
- check(n,'Save a print first')
- chunks.push(']}')
- const file=new Blob(chunks,{type:'application/json'})
- download('Cove-backup.json',file)
+ let size=32,n=0
+ try{
+  const limit='Collection exceeds the restore limits. Use Event archive for each event.'
+  await archiveTransaction('readonly',(s,o,guard)=>{
+   const count=s.count()
+   count.onsuccess=guard(()=>{
+    check(count.result<=5000,limit)
+    check(count.result,'Save a print first')
+    const q=s.openCursor()
+    q.onsuccess=guard(()=>{
+     const c=q.result
+     if(!c)return
+     const piece=new Blob([(n?',':'')+JSON.stringify(c.value)])
+     size+=piece.size
+     check(size<=150000000,limit)
+     chunks.push(piece);n++;c.continue()
+    })
+   })
+  })
+  chunks.push(']}')
+  download('Cove-backup.json',new Blob(chunks,{type:'application/json'}))
+ }finally{backingUp=false;$('backup').disabled=false}
+})
+async function readPrintBackup(f){
+ check(f.size<=150000000,'Backup exceeds 150 MB')
+ const data=JSON.parse(await f.text())
+ check(data?.version===1&&Array.isArray(data.prints)&&data.prints.length&&data.prints.length<=5000,'Invalid backup')
+ await verifyPrints(data.prints)
+ return data.prints
+}
+on('checkBackup',()=>$('checkFile').click())
+select('checkFile',async ([f])=>{
+ const panel=$('backupInfo')
+ $('checkBackup').disabled=true;panel.hidden=false;panel.textContent='Checking backup photos…'
+ try{
+  const prints=await readPrintBackup(f)
+  let existing=0,changed=0
+  await archiveTransaction('readonly',(s,o,guard)=>{
+   let i=0
+   const next=()=>{
+    if(i===prints.length)return
+    const row=prints[i++],q=s.get(row.id)
+    q.onsuccess=guard(()=>{
+     if(q.result){
+      existing++
+      if(q.result.image!==row.image||!sameCard(q.result,cardOf(row)))changed++
+     }
+     next()
+    })
+   }
+   next()
+  })
+  const names=new Set(prints.map(r=>eventKey(r.prefs.eventName)))
+  panel.textContent='Photos checked • '+prints.length+' · Events • '+names.size+'. Restore would add '+(prints.length-existing)+' and skip '+existing+' existing IDs. '+(changed?changed+' existing IDs differ in photo, date, event or layout. Review before restoring. ':'')+'Nothing was imported.'
+ }catch(e){panel.textContent='Backup check failed. Nothing was imported. '+(e instanceof SyntaxError?'Invalid JSON.':e.message)}
+ finally{$('checkBackup').disabled=false}
 })
 select('archive',async ([f])=>{
- check(f.size<=150000000,'Backup exceeds 150 MB')
- const {version,prints}=JSON.parse(await f.text())
- check(version===1&&Array.isArray(prints)&&prints.length&&prints.length<=5000,'Invalid backup')
- await verifyPrints(prints)
+ const prints=await readPrintBackup(f)
+ $('backupInfo').hidden=true
  let added=0
  await archiveTransaction('readwrite',(s,o,guard)=>{
   const keys=s.getAllKeys()
@@ -7621,7 +7687,7 @@ async function checkBooth(){
   add('Event archives',window.crypto?.subtle?.digest,'Checksum API available.','Use a trusted local or secure browser context.')
   add('Folder import',window.showDirectoryPicker,'Folder picker available.','Use Add photos if folder selection is unavailable.')
   add('Printing',typeof window.print==='function','Print dialog API available. Printer untested.','Try Windows job export instead.')
-  latestCheck={build:'0.41.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
+  latestCheck={build:'0.42.0-eng.1',utc:new Date().toISOString(),display:{width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio},checks:rows}
   box.replaceChildren(summary)
   for(const row of rows){
    if(row===plan[0]){const h=document.createElement('h3');h.textContent='Storage and output';box.append(h)}

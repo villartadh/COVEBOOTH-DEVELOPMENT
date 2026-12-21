@@ -519,3 +519,12 @@ A saved composition counts as one photo regardless of pose count. A session save
 4. When the event shows Ready, choose Save closeout report. Cove reads local records again and blocks the report if new work is outstanding. Keep the text file with the event records. It contains the event name and totals.
 
 The report covers all dates under the selected event name in this browser profile. Reusing an event name combines bookings. Direct shares and withdrawn records are excluded. No event is locked or deleted. If activity continues, review and save again. Back up the gallery separately.
+
+
+## Pause indexing and check a backup
+
+In Gallery, older photos may need indexing. Return to Studio to pause after the current batch. Reopen Gallery to finish. Rebuild gallery forces a fresh scan. If storage is full, summaries may need to be rebuilt on the next visit.
+
+1. Select **Check backup** and choose a JSON file from **Back up all**. For an event archive use **Check or restore event** instead.
+2. Review how many records would be added or skipped. Matching IDs are skipped even if the image, date, event or layout differs. This preview checks those fields and decodes photos. It does not compare every preference or verify the source of the backup.
+3. To merge, select **Restore backup** separately and choose the same file. Counts may change if another tab edits the gallery. Keep both copies when conflicts need review. Photo backups exclude survey answers and original captures.
