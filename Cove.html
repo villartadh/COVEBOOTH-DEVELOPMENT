@@ -460,6 +460,18 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 #archiveProgress{grid-column:2;grid-row:2;width:100%;max-width:420px}
 #cancelArchive{grid-column:1;grid-row:1/3;align-self:start}
 }
+@media screen{
+#setupPreview{display:flex;align-items:center;padding:20px;gap:16px;min-height:104px;background-size:cover;background-position:center;color:white;border-radius:14px;overflow-wrap:anywhere;margin-bottom:16px}
+#setupLogo{width:20%;max-height:76px;object-fit:contain}
+#setupTitle{font-size:20px}
+#setupMeta{font-size:14px}
+#setupPreview:is([data-background=white],[data-background=pastel]){color:#21212c}
+#cards img{cursor:zoom-in;border-radius:10px}
+#cards img:focus-visible{outline:3px solid var(--accent)}
+#show[open]{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border:0;border-radius:0;background:#18181b;display:grid;justify-items:center;align-content:center;gap:12px}
+#show[open] #screen{width:96vw;height:calc(100dvh - 112px);max-width:96vw!important;max-height:none!important;object-fit:contain}
+#layoutTools label:has(input[type=checkbox]){display:flex;gap:8px;align-items:center;min-height:44px}
+}
 </style>
 <div id="practiceBar" role="status" hidden></div>
 <nav id="rail" aria-label="Operator workspace">
@@ -657,7 +669,7 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 <button id="prefs">Save settings</button> <button id="guest">Guest mode</button> <button id="rehearse">Rehearse</button>
 <small>Practice the guest experience without saving photos or survey answers.</small><small id="practiceSummary" role="status" hidden></small><small>Space takes one photo. Mirroring only affects the preview.</small>
 </aside></section>
-<section id="history" hidden><h1>Session gallery</h1><div class="row"><label>View<select id="galleryMode"><option value="grid">Grid</option><option value="list">List</option></select></label><label>Thumbnail size<select id="thumbSize"><option>160</option><option selected>220</option><option>320</option></select></label><button id="onlyStars" aria-pressed="false">Favorites</button></div><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
+<section id="history" hidden><h1>Session gallery</h1><div class="row"><label>View<select id="galleryMode"><option value="grid">Grid</option><option value="list">List</option><option value="session">Group by session</option></select></label><label>Thumbnail size<select id="thumbSize"><option>160</option><option selected>220</option><option>320</option></select></label><button id="onlyStars" aria-pressed="false">Favorites</button></div><div class="row"><button id="analytics" class="primary">Event dashboard</button><button id="outbox">Delivery queue</button><button id="backup">Back up all</button><button id="checkBackup">Check backup</button><button id="restore">Restore backup</button><button id="jpegZip" class="primary">Download JPEGs</button><button id="jpegParts">Split JPEGs</button><button id="csv">Export report</button><button id="slide">Slideshow</button></div><p id="restoreReceipt" role="status" hidden></p><button hidden id="cancelBackup">Cancel backup check</button><p hidden id="backupInfo" role="status"></p><input id="checkFile" type="file" hidden accept=".json"><input id="archive" type="file" hidden accept=".json"><details id="transfer"><summary>Event archive</summary>
 <p>Back up one event with its saved setup, artwork, print limits and job log. Includes finished photos only. Keep the file private.</p>
 <label>Event with saved prints<select id="archiveName"></select></label>
 <div class="row"><button id="packEvent">Download event</button><button id="packLarge">Large event backup</button><button id="readEvent">Check or restore event</button></div>
@@ -741,7 +753,7 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
  <input type="file" id="setupFile" hidden accept=".json">
  <hr>
  <label><input type="checkbox" id="showArchived"> Show archived setups only</label><label>Saved setups<select id="eventList"></select></label>
- <div id="eventActions" class="row">
+ <div id="setupPreview" hidden><img alt="" hidden id="setupLogo"><div><b id="setupTitle"></b><div id="setupMeta"></div></div></div><div id="eventActions" class="row">
   <button class="primary" id="openEvent">Load</button><button id="updateEvent">Replace settings</button>
   <button id="duplicateEvent">Duplicate</button><button id="renameEvent">Rename</button>
   <button id="archiveSetup">Archive</button><button id="exportEvent">Export JSON</button><button id="deleteEvent">Delete</button>
@@ -969,7 +981,7 @@ body:not(.guest)[data-skin=dark] #msg.bad{color:#ffafaf}
 <p id="partStatus" role="status"></p>
 <div id="partList" style="max-height:42vh;overflow:auto"></div>
 </dialog>
-<dialog id="show"  aria-label="Gallery slideshow"><img id="screen" style="max-width:80vw;max-height:75vh;display:block" alt="Slideshow"><button id="closeShow">Close</button></dialog></main><div id="stock"><canvas id="paper"></canvas></div>
+<dialog id="show"  aria-label="Gallery preview"><img id="screen" style="max-width:80vw;max-height:75vh;display:block" alt="Selected composition"><button id="closeShow">Close</button></dialog></main><div id="stock"><canvas id="paper"></canvas></div>
 <script data-qr="2.0.4">
 /*QR Code Generator for JavaScript • qrcode-generator 2.0.4
 Copyright (c) 2009 Kazuhiko Arase
@@ -7024,7 +7036,7 @@ async function loadSetups(key){
  if(key&&all.some(p=>eventKey(p.eventName)===key))list.value=key
  $('eventActions').hidden=!all.length
  if(!all.length)list.add(new Option('No saved setups',''))
- list.disabled=!all.length
+ list.disabled=!all.length;previewSetup()
 }
 function namedSetup(p){
  const eventName=$('setupName').value.trim()
@@ -7066,7 +7078,29 @@ eventAction('archiveSetup',async()=>{
 })
 on('manage',manageSetups)
 on('closeEvents',()=>$('events').close())
-$('eventList').onchange=()=>{$('setupName').value=$('eventList').selectedOptions[0].text;$('eventStatus').textContent=''}
+let setupPreviewToken=0
+async function previewSetup(){
+ const token=++setupPreviewToken
+ $('setupPreview').hidden=true;$('setupLogo').removeAttribute('src');$('setupPreview').style.backgroundImage='none'
+ if(!$('eventList').value||guest)return
+ try{
+  const setup=await selectedSetup()
+  if(token!==setupPreviewToken||guest)return
+  const b=readBrand(setup.branding)
+  const tile=$('setupPreview')
+  tile.style.backgroundColor=accent(b?.color||'#4f46d3')
+  tile.style.backgroundImage=b?.wall?'linear-gradient(#15152699,#15152699),url("'+b.wall+'")':backgrounds[b?.Style]||'none'
+  tile.dataset.background=b?.Style||''
+  brandImage($('setupLogo'),b?.logo)
+  $('setupTitle').textContent=setup.eventName
+  $('setupMeta').textContent=[setup.eventDate,setup.layout==='custom'?'Custom layout':Array.from($('layout').options).find(o=>o.value===setup.layout)?.text,setup.delay+'s countdown'].filter(Boolean).join(' · ')
+  tile.hidden=false
+ }catch{}
+}
+$('events').addEventListener('close',()=>{
+ setupPreviewToken++;$('setupPreview').hidden=true;$('setupLogo').removeAttribute('src');$('setupPreview').style.backgroundImage='none'
+})
+$('eventList').onchange=()=>{previewSetup();$('setupName').value=$('eventList').selectedOptions[0].text;$('eventStatus').textContent=''}
 eventAction('newEvent',()=>createSetup(namedSetup(setupWithImages())))
 eventAction('duplicateEvent',async()=>createSetup(namedSetup(await selectedSetup())))
 eventAction('renameEvent',async()=>{
@@ -7286,6 +7320,11 @@ function filtered(){
  })
  if($('gallerySort').value==='old')rows.reverse()
  if($('gallerySort').value==='name')rows.sort((a,b)=>a.prefs.eventName.localeCompare(b.prefs.eventName))
+ if($('galleryMode').value==='session'){
+  const order=new Map()
+  for(const row of rows)if(!order.has(sessionGroup(row)))order.set(sessionGroup(row),order.size)
+  rows.sort((a,b)=>order.get(sessionGroup(a))-order.get(sessionGroup(b)))
+ }
  return rows
 }
 function clearGalleryFilters(){
@@ -7314,9 +7353,25 @@ async function render(){
  const totalEvents=new Set(all.map(r=>eventKey(r.prefs.eventName))).size
  say(all.length+' saved print'+(all.length===1?'':'s')+' • '+totalEvents+' event'+(totalEvents===1?'':'s'))
  if(!rows.length)cards.textContent='No matching prints.'
+ const groups=new Map()
+ if($('galleryMode').value==='session')for(const r of all){
+  const k=sessionGroup(r)
+  if(!groups.has(k))groups.set(k,{index:groups.size+1,count:0})
+  groups.get(k).count++
+ }
+ let previousGroup
  for(const r of rows){
+  if(groups.size&&previousGroup!==sessionGroup(r)){
+   previousGroup=sessionGroup(r)
+   const g=groups.get(previousGroup),title=document.createElement('h2')
+   title.textContent=(r.session?'Session '+g.index:'Individual print')+' · '+quantity(g.count,'composition')
+   title.style.gridColumn='1 / -1';cards.append(title)
+  }
   const el=document.createElement('article'),img=new Image(),h=document.createElement('h2'),date=document.createElement('small')
   img.src=r.image;img.loading='lazy';img.alt='Saved print';h.textContent=r.prefs.eventName;date.textContent=new Date(r.date).toLocaleString()
+  img.tabIndex=0;img.setAttribute('role','button');img.alt='Enlarge '+r.prefs.eventName+' saved print'
+  img.onclick=()=>{if(guest||$('history').hidden)return;$('screen').src=r.image;$('show').showModal()}
+  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
   el.append(img,h,date)
   for(const [label,fn] of [['JPG',()=>download('Cove-'+r.id+'.jpg',r.image)],['PDF',()=>pdfPhoto(r.image)],['Share',()=>openSharing(r.image)],['Deliver',()=>openDelivery(r.id)],['Print',()=>openDesk({name:r.prefs.eventName,session:r.session||r.id,data:r.image})],['Delete',async()=>{if(confirm('Delete this saved print, linked survey response and delivery history?')){await archiveTransaction('readwrite',(s,o)=>{s.delete(r.id);o.delete("star/"+r.id);o.delete(catalogKey(r.id));o.delete(responseKey(r.id));o.delete(deliveryKey(r.id))});notifyResponses();await gallery()}}]]){
    let button=document.createElement('button');button.textContent=label;button.onclick=()=>run(fn);el.append(button)
@@ -8217,7 +8272,11 @@ for(const [id,d] of Object.entries(studioIcons)){
  path.setAttribute('d',d);svg.append(path);$(id).prepend(svg)
 }
 let stars=new Set()
-$('galleryMode').onchange=()=>$('cards').classList.toggle('listView',$('galleryMode').value==='list')
+const sessionGroup=r=>JSON.stringify([eventKey(r.prefs.eventName),r.session||r.id])
+$('galleryMode').onchange=()=>{
+ $('cards').classList.toggle('listView',$('galleryMode').value==='list')
+ pageIndex=0;run(render)
+}
 $('thumbSize').onchange=()=>$('cards').style.setProperty('--thumb',$('thumbSize').value+'px')
 on('onlyStars',()=>{
  $('onlyStars').setAttribute('aria-pressed',String($('onlyStars').getAttribute('aria-pressed')!=='true'))
@@ -8273,7 +8332,7 @@ function updateHome(){
  $('introName').textContent=name||'Ready for a photo?'
  $('introTag').textContent=name?'CURRENT EVENT':'CAMERA PREVIEW'
  $('introDetail').textContent=name?$('layout').selectedOptions[0]?.text+'  /  '+$('delay').value+'s countdown':'Connect your camera or add photos to begin.'
- $('printerLink').textContent=$('checkOutput').value==='digital'?'Digital only':$('paperVerified').checked?'Paper checked':'Printer unchecked'
+ $('printerLink').textContent=$('checkOutput').value==='digital'?'Digital only':'Printer unchecked'
  $('deviceLink').textContent=stream?'Camera connected':'Camera off'
  $('deviceLink').classList.toggle('connected',!!stream)
  for(const k of ['redoLimit','discardPolicy'])$(k).disabled=busy
@@ -8371,7 +8430,7 @@ on('guideNext',async()=>{
   if($('devices').value!==$('guideCamera').value)disconnect()
   $('devices').value=$('guideCamera').value
   for(const k of fields)$(k).value=p[k]
-  $('checkOutput').value=$('guideOutput').value
+  $('checkOutput').value=$('guideOutput').value;$('checkOutput').onchange()
   draw();$('newGuide').close();await openGuide()
  }catch(e){$('guideProblem').textContent=e.name==='ConstraintError'?'Name already in use. Go back and choose another.':'Could not save. Check local storage.'}
  finally{$('newGuide').inert=false}
